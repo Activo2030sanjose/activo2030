@@ -108,6 +108,21 @@ table.t{border-collapse:separate;border-spacing:0;font-size:var(--fs);min-width:
 .dgr{width:30px;text-align:center;color:var(--muted,#8a93a6);cursor:grab;touch-action:none;user-select:none;font-size:16px;padding:0!important}
 .dg-mv,.dg-mv *{cursor:grabbing!important;user-select:none}
 .dg-on{opacity:.45}
+.tel{--c1:#0072ce;--c2:#f2a900}.tel .card,.tel-v{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}.tel h3,.tel-v h3{font-size:1.02rem;margin:0 0 6px}
+.tel .hint{font-size:.82rem;color:var(--muted);margin:0 0 10px}.tel-sub{margin:0 0 12px}
+.tel .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px}.tel .filters label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}.tel .filters .btn{align-self:end}
+.tel .hrs{display:flex;gap:6px;align-items:center}.tel .hrs select{min-width:0}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:14px}.tcards .card{margin:0}
+.tel .lbl{color:var(--muted);font-size:.8rem}.tel .big{font-size:1.5rem;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;margin:4px 0}
+.tel .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.tel .chart{position:relative}.tel .chart svg{display:block;width:100%}.tel .chart text{fill:var(--muted);font-size:11px}
+.tel .tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);border-radius:8px;padding:6px 8px;font-size:12px;white-space:nowrap;display:none;z-index:2}
+.tel .leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:4px}.tel .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.ttw{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.tt2{width:100%;border-collapse:collapse;font-size:.8rem}.tt2 th,.tt2 td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tt2 th{position:sticky;top:0;background:var(--card2);z-index:1}.tt2 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tt2 td.f{white-space:nowrap}.tt2 .neg{color:var(--rojo)}
+.tel .clk{cursor:pointer}.tel .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}.tel .row .btn{width:auto}
+#t-mes{width:auto}
 .modal.det{max-width:760px;width:calc(100% - 32px)}
 .det-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}.det-h img{height:34px;width:auto}.det-h small{color:var(--muted,#8a93a6);font-size:12px}.det-h h3{margin:0;font-size:22px}.det-h .est-p{margin-left:auto}
 .det-k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.det-k div{background:rgba(0,114,206,.08);border-radius:12px;padding:10px 12px}.det-k small{display:block;font-size:12px;color:var(--muted,#8a93a6)}.det-k b{font-size:17px}
@@ -299,6 +314,6 @@ td.c .avs{vertical-align:middle}
 <div id="toast" hidden role="status" aria-live="polite"></div>
 <script src="../lib/almacen.js?v=f1"></script>
 <script src="../lib/exceljs.min.js?v=p1"></script>
-<script src="../lib/finanzas.js?v=f6"></script>
+<script src="../lib/finanzas.js?v=f7"></script>
 </body>
 </html>
