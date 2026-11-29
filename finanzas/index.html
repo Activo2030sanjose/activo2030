@@ -104,6 +104,12 @@ table.t{border-collapse:separate;border-spacing:0;font-size:var(--fs);min-width:
 .t th{position:sticky;top:0;background:var(--card2);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:900;text-align:left;padding:0;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
 .t th .thi{display:flex;align-items:center;gap:4px;padding:9px 8px;cursor:grab;position:relative}
 .t th .thi span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.dgc{cursor:grab;touch-action:none;user-select:none}
+.dgr{width:30px;text-align:center;color:var(--muted,#8a93a6);cursor:grab;touch-action:none;user-select:none;font-size:16px;padding:0!important}
+.dg-mv,.dg-mv *{cursor:grabbing!important;user-select:none}
+.dg-on{opacity:.45}
+tr.dg-a td{box-shadow:inset 0 3px 0 #0072ce}tr.dg-b td{box-shadow:inset 0 -3px 0 #0072ce}
+th.dg-a{box-shadow:inset 3px 0 0 #0072ce}th.dg-b{box-shadow:inset -3px 0 0 #0072ce}
 .t th .rz{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:col-resize}
 .t th .cm{border:0;background:none;color:var(--muted);padding:0 2px;font-size:.9rem}
 .t td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;vertical-align:middle;height:38px;background:var(--card)}
@@ -286,6 +292,6 @@ td.c .avs{vertical-align:middle}
 <div id="toast" hidden role="status" aria-live="polite"></div>
 <script src="../lib/almacen.js?v=f1"></script>
 <script src="../lib/exceljs.min.js?v=p1"></script>
-<script src="../lib/finanzas.js?v=f2"></script>
+<script src="../lib/finanzas.js?v=f3"></script>
 </body>
 </html>
