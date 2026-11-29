@@ -108,6 +108,13 @@ table.t{border-collapse:separate;border-spacing:0;font-size:var(--fs);min-width:
 .dgr{width:30px;text-align:center;color:var(--muted,#8a93a6);cursor:grab;touch-action:none;user-select:none;font-size:16px;padding:0!important}
 .dg-mv,.dg-mv *{cursor:grabbing!important;user-select:none}
 .dg-on{opacity:.45}
+.modal.det{max-width:760px;width:calc(100% - 32px)}
+.det-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}.det-h img{height:34px;width:auto}.det-h small{color:var(--muted,#8a93a6);font-size:12px}.det-h h3{margin:0;font-size:22px}.det-h .est-p{margin-left:auto}
+.det-k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.det-k div{background:rgba(0,114,206,.08);border-radius:12px;padding:10px 12px}.det-k small{display:block;font-size:12px;color:var(--muted,#8a93a6)}.det-k b{font-size:17px}
+.det-p{margin-bottom:14px;font-size:13px;color:var(--muted,#8a93a6)}.det-pb{height:8px;border-radius:8px;background:rgba(127,127,127,.2);overflow:hidden;margin-bottom:6px}.det-pb i{display:block;height:100%;background:#0072ce;border-radius:8px}
+.det-t{margin:4px 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:#0072ce}
+.det-g{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:0 0 12px}.det-g div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)}.det-g dt{color:var(--muted,#8a93a6);font-size:13px}.det-g dd{margin:0;text-align:right;font-weight:600;font-size:14px;word-break:break-word}
+@media(max-width:620px){.det-k{grid-template-columns:1fr}.det-g{grid-template-columns:1fr}}
 tr.dg-a td{box-shadow:inset 0 3px 0 #0072ce}tr.dg-b td{box-shadow:inset 0 -3px 0 #0072ce}
 th.dg-a{box-shadow:inset 3px 0 0 #0072ce}th.dg-b{box-shadow:inset -3px 0 0 #0072ce}
 .t th .rz{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:col-resize}
@@ -292,6 +299,6 @@ td.c .avs{vertical-align:middle}
 <div id="toast" hidden role="status" aria-live="polite"></div>
 <script src="../lib/almacen.js?v=f1"></script>
 <script src="../lib/exceljs.min.js?v=p1"></script>
-<script src="../lib/finanzas.js?v=f3"></script>
+<script src="../lib/finanzas.js?v=f4"></script>
 </body>
 </html>
