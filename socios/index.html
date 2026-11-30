@@ -581,6 +581,7 @@ footer img{width:34px;height:34px}
 
 /* Dashboard de Tesorería */
 .dash-ed{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 22px 16px}.dash-ed label{font-weight:700;font-size:.875rem}.dash-ed select{flex:1;min-width:200px;max-width:380px}
+.pago-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.875rem;margin:0}.pago-dl dt{font-weight:600;color:var(--muted);white-space:nowrap}.pago-dl dd{margin:0;word-break:break-all}
 .dash-list .tot .mini{margin-top:6px}
 .dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 22px}
 .dash-kpi{border-radius:20px;padding:14px 16px;background:var(--surface-2);border:1px solid var(--line)}
@@ -952,7 +953,7 @@ html.paused #intro,html.paused #intro *,html.paused #intro *:after,html.paused #
     <div class="card">
       <nav class="tabs" id="a-tabs" role="tablist" aria-label="Secciones de Tesorería">
         <button role="tab" data-tab="dashboard">Dashboard</button><button role="tab" data-tab="socios">Socios</button><button role="tab" data-tab="notificaciones">Notificaciones</button><button role="tab" data-tab="sesiones">Sesiones</button>
-        <button role="tab" data-tab="revision">Revisión <span class="badge-n" id="rev-n" hidden></span></button><button role="tab" data-tab="descargas">Descargas</button>
+        <button role="tab" data-tab="revision">Revisión <span class="badge-n" id="rev-n" hidden></span></button><button role="tab" data-tab="pagos">Pagos <span class="badge-n" id="pag-n" hidden></span></button><button role="tab" data-tab="descargas">Descargas</button>
         <button role="tab" data-tab="montos">Montos y datos</button><button role="tab" data-tab="usuarios" id="tab-usuarios">Usuarios</button><button role="tab" data-tab="claves" id="tab-claves">Contraseñas</button><button role="tab" data-tab="config" id="tab-config">Configuración</button>
       </nav>
       <section class="a-panel" id="p-dashboard" hidden><div id="dash"></div></section>
@@ -970,6 +971,7 @@ html.paused #intro,html.paused #intro *,html.paused #intro *:after,html.paused #
       <section class="a-panel" id="p-revision" hidden>
         <div class="tools"><h2>Detalles por revisar</h2></div><ul class="regs" id="rev-rows"></ul>
       </section>
+      <section class="a-panel pad" id="p-pagos" hidden><div id="pagos-wrap"></div></section>
       <section class="a-panel pad" id="p-descargas" hidden>
         <h2>Descargar estados de cuenta</h2><p class="muted">Los meses cerrados salen con corte al último día del mes. El general trae un socio por hoja.</p>
         <div class="fgrid"><div class="field"><label for="dl-mes">Mes</label><select class="input" id="dl-mes"></select></div>
@@ -1129,7 +1131,7 @@ html.paused #intro,html.paused #intro *,html.paused #intro *:after,html.paused #
 <script src="../lib/operaciones.js?v=1794786959"></script>
 <script src="../lib/rh.js?v=c1"></script>
 <script src="../lib/webpush.js?v=1794786959"></script>
-<script src="../lib/portal.js?v=c12"></script>
+<script src="../lib/portal.js?v=c13"></script>
 
 <script src="../lib/intro.js?v=2"></script>
 </body>
