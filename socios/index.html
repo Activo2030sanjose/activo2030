@@ -217,6 +217,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ring b{width:48px;height:48px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-weight:900;font-size:.875rem}
 .asis p{font-size:.875rem;color:var(--muted)}.asis p b{color:var(--fg)}
 .s-sub{opacity:.8;margin-top:6px}
+.s-frase{font-size:.95rem;color:var(--amarillo);font-style:italic;margin:4px 0 2px;opacity:.93;max-width:520px;line-height:1.45}
+.a-frase{font-size:.95rem;color:var(--amarillo);font-style:italic;margin:6px 0 18px;opacity:.93;max-width:560px;line-height:1.45}
 .btn[aria-busy="true"]{opacity:.7;pointer-events:none}
 .mbar{display:none}
 
@@ -905,7 +907,7 @@ html.paused #intro,html.paused #intro *,html.paused #intro *:after,html.paused #
   <section class="band">
     <canvas data-dots></canvas>
     <div class="saw" aria-hidden="true" style="width:520px;height:520px;right:-160px;top:-170px"><img src="../img/sierra.png" alt=""></div>
-    <div class="wrap s-hero"><span class="eyebrow rv">Hola de nuevo</span><h1 class="rv d1" id="s-nombre"></h1><p class="s-sub rv d2" id="s-sub"></p><div class="s-actions rv d3"><button type="button" class="btn btn-soft" data-notif hidden style="padding:.6rem 1.2rem;margin-right:8px">🔔 Activar notificaciones</button></div><div class="s-actions rv d3" id="s-macero" hidden><button type="button" class="btn btn-yellow" data-go="macero" style="padding:.6rem 1.2rem">Soy Macero · pasar lista</button></div></div>
+    <div class="wrap s-hero"><span class="eyebrow rv" id="s-eyebrow">Hola de nuevo</span><h1 class="rv d1" id="s-nombre"></h1><p class="s-frase rv" id="s-frase" hidden></p><p class="s-sub rv d2" id="s-sub"></p><div class="s-actions rv d3"><button type="button" class="btn btn-soft" data-notif hidden style="padding:.6rem 1.2rem;margin-right:8px">🔔 Activar notificaciones</button></div><div class="s-actions rv d3" id="s-macero" hidden><button type="button" class="btn btn-yellow" data-go="macero" style="padding:.6rem 1.2rem">Soy Macero · pasar lista</button></div></div>
   </section>
   <div class="wrap lift">
     <div class="card saldo rv d1">
@@ -1131,7 +1133,7 @@ html.paused #intro,html.paused #intro *,html.paused #intro *:after,html.paused #
 <script src="../lib/operaciones.js?v=1794786959"></script>
 <script src="../lib/rh.js?v=c1"></script>
 <script src="../lib/webpush.js?v=1794786959"></script>
-<script src="../lib/portal.js?v=c14"></script>
+<script src="../lib/portal.js?v=c15"></script>
 
 <script src="../lib/intro.js?v=2"></script>
 </body>
