@@ -86,9 +86,11 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:1rem;l
 
 /* MÓDULOS */
 .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.mod{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:20px;
+.mod{background:var(--surface);border:2px solid var(--amarillo);border-radius:14px;padding:20px;
   cursor:pointer;text-decoration:none;color:var(--fg);transition:.2s;display:block}
-.mod:hover{border-color:var(--azul);box-shadow:var(--sh);transform:translateY(-2px)}
+@media(prefers-color-scheme:light){.mod{border-color:var(--line)}}
+:root[data-theme=light] .mod{border-color:var(--line)}
+.mod:hover{box-shadow:var(--sh);transform:translateY(-2px)}
 .mod-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:1.4rem}
 .mod-t{font-weight:900;font-size:.9375rem;margin-bottom:4px}
 .mod-d{font-size:.8125rem;color:var(--muted);line-height:1.4}
