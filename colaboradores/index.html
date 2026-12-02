@@ -369,6 +369,11 @@ table.ed .input{padding:.4rem .5rem;font-size:.8125rem}
 .prc-perfil{margin-left:auto;display:flex;gap:10px;align-items:center}.prc-perfil .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900}
 .prc-perfil b{display:block}.prc-perfil span{font-size:.8125rem;opacity:.8}
 .chip-l{margin-left:auto;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+.back-btn{background:none;border:none;color:var(--azul);font-weight:700;font-size:.875rem;cursor:pointer;padding:0;margin-bottom:16px;display:inline-flex;align-items:center;gap:4px}
+.prf-wrap{max-width:520px;margin:0 auto;padding:0 16px 48px}
+.prf-av{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:28px;padding-top:8px}
+.prf-info{text-align:center}.prf-info b{font-size:1.1rem}.prf-info span{font-size:.875rem}
+.prf-sep{border:none;border-top:1px solid var(--line);margin:8px 0}
 .prc-body{padding-block:28px 60px}.prc-h{font-size:1.6rem;margin-bottom:6px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:16px}
 .tile{display:flex;flex-direction:column;border:0;border-radius:18px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;text-align:left;padding:0;color:var(--fg);transition:transform .15s}
@@ -995,7 +1000,7 @@ html.paused #intro,html.paused #intro *,html.paused #intro *:after,html.paused #
   <section class="poster"><canvas data-dots></canvas><div class="saw" aria-hidden="true" style="width:520px;height:520px;right:-160px;top:-170px"><img src="../img/sierra.png" alt=""></div>
     <div class="wrap poster-in"><span class="eyebrow">Mis aplicaciones</span><h1 class="poster-h" id="col-hola">Colaboradores</h1><p class="poster-p" id="col-sub"></p></div>
   </section>
-  <div class="wrap sube"><div class="apps" id="col-apps"></div></div>
+  <div class="wrap sube" id="col-cont"><div class="apps" id="col-apps"></div></div>
 </main>
 <main id="v-prc" class="azul" hidden>
   <section class="poster"><canvas data-dots></canvas><div class="saw" aria-hidden="true" style="width:520px;height:520px;right:-160px;top:-170px"><img src="../img/sierra.png" alt=""></div>
