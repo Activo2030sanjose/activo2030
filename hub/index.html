@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>The Hub 2030</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+:root{
+  --azul:#001489;--azul2:#0a1fa8;--noche:#000a47;--rojo:#da291c;
+  --amarillo:#fedd00;--azul-cl:#e8eaf8;
+  --bg:#f2f3f9;--surface:#fff;--sf2:#eef0f8;--fg:#0d1238;
+  --muted:#5a6080;--line:#dfe2ef;
+  --ok:#0d7a3c;--ok-bg:#e1f4e9;--bad:#b3241a;--bad-bg:#fde5e2;
+  --warn:#8f5600;--warn-bg:#fff3c4;
+  --sh:0 2px 16px rgba(0,20,80,.08);
+  --ff:'Lato','Helvetica Neue',Arial,sans-serif;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#050925;--surface:#0d1442;--sf2:#141c55;--fg:#eef0fb;
+  --muted:#a4aacb;--line:#232d6a;--azul-cl:#0d1442;
+  --ok:#63d699;--ok-bg:#0e3222;--bad:#ff8b80;--bad-bg:#3b1310;
+  --warn:#ffd45c;--warn-bg:#382d07;--sh:0 2px 16px rgba(0,0,0,.35);
+  color-scheme:dark;
+}}
+:root[data-theme=dark]{
+  --bg:#050925;--surface:#0d1442;--sf2:#141c55;--fg:#eef0fb;
+  --muted:#a4aacb;--line:#232d6a;--azul-cl:#0d1442;
+  --ok:#63d699;--ok-bg:#0e3222;--bad:#ff8b80;--bad-bg:#3b1310;
+  --warn:#ffd45c;--warn-bg:#382d07;--sh:0 2px 16px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:1rem;line-height:1.5;
+  padding-left:max(0px,env(safe-area-inset-left,0px));
+  padding-right:max(0px,env(safe-area-inset-right,0px))}
+
+/* NAV */
+.topbar{background:var(--noche);color:#fff;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.topbar-inner{max-width:1200px;margin:0 auto;
+  padding:0 max(16px,env(safe-area-inset-left,0px));
+  display:flex;align-items:center;gap:12px;height:56px}
+.top-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;flex:none;cursor:pointer}
+.top-logo svg{width:32px;height:32px}
+.top-logo-t{font-weight:900;font-size:1.05rem}
+.top-logo-t small{display:block;font-size:.65rem;font-weight:400;opacity:.7;letter-spacing:.12em;text-transform:uppercase}
+.top-search{flex:1;max-width:520px;position:relative}
+.top-search input{width:100%;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);
+  border-radius:999px;padding:8px 36px 8px 36px;color:#fff;font-size:.9rem;font-family:var(--ff);outline:none;transition:.2s}
+.top-search input::placeholder{color:rgba(255,255,255,.5)}
+.top-search input:focus{background:rgba(255,255,255,.18);border-color:var(--amarillo)}
+.top-search .s-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none}
+.top-search .s-clr{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:#fff;opacity:.5;cursor:pointer;padding:4px;display:none}
+.top-search input:not(:placeholder-shown)~.s-clr{display:block}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.top-btn{background:none;border:none;color:#fff;cursor:pointer;padding:7px;border-radius:8px;
+  opacity:.8;transition:.15s;display:flex;align-items:center;justify-content:center}
+.top-btn:hover{opacity:1;background:rgba(255,255,255,.1)}
+.top-btn.on{opacity:1;background:rgba(254,221,0,.2);color:var(--amarillo)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--noche) 0%,var(--azul2) 100%);color:#fff;
+  padding:48px max(16px,env(safe-area-inset-left,0px)) 56px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 70% 50%,rgba(254,221,0,.08) 0%,transparent 60%)}
+.hero-ey{font-size:.75rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase;opacity:.6;margin-bottom:8px}
+.hero h1{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:900;margin-bottom:12px;line-height:1.2}
+.hero h1 span{color:var(--amarillo)}
+.hero-sub{opacity:.75;font-size:1rem;max-width:520px;margin:0 auto 32px}
+.hero-search{max-width:600px;margin:0 auto;position:relative}
+.hero-search input{width:100%;border:none;border-radius:999px;padding:16px 56px 16px 24px;
+  font-size:1.05rem;font-family:var(--ff);color:var(--fg);background:#fff;
+  box-shadow:0 4px 32px rgba(0,0,0,.25);outline:none}
+.hero-search button{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  background:var(--rojo);color:#fff;border:none;border-radius:999px;width:40px;height:40px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+/* LAYOUT */
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+.section{padding:36px 0}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.sec-hd h2{font-size:1.1rem;font-weight:900}
+
+/* MÓDULOS */
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.mod{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:20px;
+  cursor:pointer;text-decoration:none;color:var(--fg);transition:.2s;display:block}
+.mod:hover{border-color:var(--azul);box-shadow:var(--sh);transform:translateY(-2px)}
+.mod-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:1.4rem}
+.mod-t{font-weight:900;font-size:.9375rem;margin-bottom:4px}
+.mod-d{font-size:.8125rem;color:var(--muted);line-height:1.4}
+.mod-cnt{font-size:.75rem;color:var(--muted);margin-top:8px;font-weight:700}
+.empty-mod{text-align:center;padding:48px 24px;color:var(--muted);border:2px dashed var(--line);border-radius:14px}
+.empty-mod p{font-size:.875rem;margin-top:8px}
+
+/* ARTÍCULOS LISTA */
+.arts-list{display:flex;flex-direction:column;gap:8px}
+.art-card{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px;
+  cursor:pointer;transition:.15s;display:flex;align-items:flex-start;gap:12px}
+.art-card:hover{border-color:var(--azul);box-shadow:var(--sh)}
+.art-card-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;font-size:1.1rem}
+.art-card-body{flex:1;min-width:0}
+.art-card-t{font-weight:900;font-size:.9375rem;margin-bottom:3px}
+.art-card-d{font-size:.8125rem;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-card-meta{font-size:.75rem;color:var(--muted);margin-top:5px;display:flex;gap:10px;flex-wrap:wrap}
+.draft-pill{background:var(--warn-bg);color:var(--warn);border-radius:4px;padding:1px 7px;font-size:.7rem;font-weight:900}
+
+/* BÚSQUEDA */
+#vSearch{display:none;padding:24px 0}
+.sr{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px;
+  cursor:pointer;transition:.15s;margin-bottom:8px}
+.sr:hover{border-color:var(--azul)}
+.sr-t{font-weight:900;font-size:.9375rem;margin-bottom:3px}
+.sr-d{font-size:.8125rem;color:var(--muted)}
+.sr-bc{font-size:.72rem;color:var(--muted);margin-top:5px}
+.sr-bc b{color:var(--azul)}
+mark{background:var(--amarillo);color:#000;border-radius:3px;padding:0 2px}
+.search-empty{text-align:center;padding:48px 16px;color:var(--muted)}
+
+/* ARTÍCULO VIEWER */
+#vArticle{display:none;padding:24px 0}
+.art-wrap{max-width:720px;margin:0 auto}
+.art-back{background:none;border:none;color:var(--azul);font-weight:700;font-size:.875rem;
+  cursor:pointer;padding:0;margin-bottom:16px;display:inline-flex;align-items:center;gap:5px;font-family:var(--ff)}
+.art-bc{font-size:.78rem;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.art-bc a{color:var(--azul);text-decoration:none;font-weight:700}
+.art-title{font-size:1.5rem;font-weight:900;line-height:1.25;margin-bottom:10px}
+.art-meta-row{display:flex;align-items:center;gap:12px;font-size:.8125rem;color:var(--muted);flex-wrap:wrap;margin-bottom:24px}
+.art-tag{background:var(--azul-cl);color:var(--azul);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:900}
+.art-body{font-size:.9375rem;line-height:1.75}
+.art-body h2{font-size:1.1rem;font-weight:900;margin:24px 0 10px}
+.art-body p{margin-bottom:14px}
+.art-body ul,.art-body ol{padding-left:20px;margin-bottom:14px}
+.art-body li{margin-bottom:6px}
+.art-body strong{font-weight:700}
+.art-attachments{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.art-attachments h4{font-size:.875rem;font-weight:900;margin-bottom:10px;color:var(--muted)}
+.att-list{display:flex;flex-direction:column;gap:6px}
+.att-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--sf2);border-radius:8px;text-decoration:none;color:var(--fg)}
+.att-item:hover{background:var(--azul-cl)}
+.att-ico{font-size:1.2rem;flex:none}
+.att-name{flex:1;font-size:.875rem;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-size{font-size:.75rem;color:var(--muted);flex:none}
+
+/* ADMIN */
+#vAdmin{display:none;padding:24px 0}
+.adm-wrap{max-width:980px;margin:0 auto}
+.adm-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.adm-hd h2{font-size:1.2rem;font-weight:900}
+.btn{border:none;border-radius:8px;padding:9px 18px;font-weight:900;font-size:.875rem;cursor:pointer;font-family:var(--ff);transition:opacity .15s}
+.btn:hover{opacity:.88}
+.btn-azul{background:var(--azul);color:#fff}
+.btn-rojo{background:var(--rojo);color:#fff}
+.btn-soft{background:var(--sf2);color:var(--fg)}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-xs{padding:5px 12px;font-size:.78rem;border-radius:6px}
+.adm-tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:24px}
+.adm-tab{background:none;border:none;padding:10px 16px;font-weight:700;font-size:.875rem;cursor:pointer;
+  color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-2px;font-family:var(--ff)}
+.adm-tab.active{color:var(--azul);border-bottom-color:var(--azul)}
+.adm-tbl{width:100%;border-collapse:collapse;font-size:.875rem}
+.adm-tbl th{text-align:left;padding:10px 12px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--line)}
+.adm-tbl td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.adm-tbl tr:last-child td{border-bottom:none}
+.adm-tbl tr:hover td{background:var(--sf2)}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:28px}
+.stat{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px}
+.stat-n{font-size:1.6rem;font-weight:900;line-height:1}
+.stat-l{font-size:.78rem;color:var(--muted);margin-top:4px}
+
+/* EDITOR BLOG */
+.editor-wrap{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.editor-toolbar{display:flex;gap:2px;padding:8px 10px;background:var(--sf2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tb-btn{background:none;border:1px solid transparent;border-radius:5px;padding:4px 8px;
+  font-size:.8125rem;font-weight:700;cursor:pointer;color:var(--fg);font-family:var(--ff)}
+.tb-btn:hover{background:var(--surface);border-color:var(--line)}
+.tb-sep{width:1px;height:20px;background:var(--line);margin:0 4px;align-self:center}
+.editor-body{min-height:280px;padding:16px;outline:none;font-size:.9375rem;line-height:1.75;
+  font-family:var(--ff);color:var(--fg)}
+.editor-body:empty::before{content:'Escribí el contenido del artículo acá...';color:var(--muted);pointer-events:none}
+.editor-body h2{font-size:1.1rem;font-weight:900;margin:16px 0 8px}
+.editor-body p{margin-bottom:12px}
+.editor-body ul,.editor-body ol{padding-left:20px;margin-bottom:12px}
+
+/* ADJUNTOS EDITOR */
+.att-editor{margin-top:16px}
+.att-editor-hd{font-size:.8125rem;font-weight:700;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.att-upload-btn{display:inline-flex;align-items:center;gap:6px;background:var(--sf2);border:1.5px dashed var(--line);
+  border-radius:8px;padding:8px 14px;font-size:.8125rem;font-weight:700;cursor:pointer;color:var(--fg);
+  font-family:var(--ff);transition:.15s}
+.att-upload-btn:hover{border-color:var(--azul);background:var(--azul-cl);color:var(--azul)}
+.att-editor-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.att-ed-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--sf2);border-radius:8px}
+.att-ed-name{flex:1;font-size:.8125rem;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-ed-size{font-size:.75rem;color:var(--muted);flex:none}
+.att-del{background:none;border:none;color:var(--bad);cursor:pointer;padding:3px 6px;border-radius:4px;font-size:.8rem;font-family:var(--ff)}
+.att-del:hover{background:var(--bad-bg)}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;
+  align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.modal{background:var(--surface);border-radius:16px;padding:28px 24px 24px;width:100%;
+  max-width:580px;max-height:92vh;overflow-y:auto;box-shadow:0 8px 48px rgba(0,0,0,.25)}
+.modal.modal-lg{max-width:780px}
+.modal h3{font-size:1.05rem;font-weight:900;margin-bottom:20px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.field label{font-size:.8125rem;font-weight:700;color:var(--muted)}
+.inp{border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;font-size:.9rem;
+  font-family:var(--ff);color:var(--fg);background:var(--surface);width:100%;outline:none}
+.inp:focus{border-color:var(--azul)}
+select.inp{cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.color-opt{width:28px;height:28px;border-radius:7px;cursor:pointer;border:2.5px solid transparent;transition:.15s;display:flex;align-items:center;justify-content:center}
+.color-opt.sel{border-color:var(--fg)}
+
+/* STATUS */
+.status-bar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--fg);color:var(--bg);border-radius:999px;padding:10px 20px;font-size:.875rem;font-weight:700;
+  box-shadow:var(--sh);z-index:300;pointer-events:none;opacity:0;transition:opacity .3s}
+.status-bar.show{opacity:1}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .hero{padding:32px 16px 40px}
+  .mods{grid-template-columns:1fr 1fr}
+  .row2{grid-template-columns:1fr}
+  .top-logo-t small{display:none}
+  .adm-tabs{overflow-x:auto;white-space:nowrap}
+  .modal.modal-lg{max-width:100%}
+}
+@media(max-width:400px){.mods{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="top-logo" onclick="goHome()">
+      <svg viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="16" fill="#001489"/>
+        <text x="16" y="21" text-anchor="middle" font-family="Lato,Arial" font-weight="900" font-size="13" fill="#fedd00">HUB</text>
+      </svg>
+      <div class="top-logo-t">The Hub <span style="color:var(--amarillo)">2030</span>
+        <small>Club Activo 20-30 · San José</small>
+      </div>
+    </div>
+    <div class="top-search">
+      <svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="search" id="topQ" placeholder="Buscar en The Hub…" autocomplete="off">
+      <button class="s-clr" onclick="clearSearch()">✕</button>
+    </div>
+    <div class="top-actions">
+      <button class="top-btn" title="Inicio" onclick="goHome()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </button>
+      <button class="top-btn" id="btnAdmin" title="Administrar" onclick="toggleAdmin()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 1 0 4.93 19.07 10 10 0 0 0 19.07 4.93z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="vHome">
+  <div class="hero">
+    <div class="hero-ey">Intranet del Club</div>
+    <h1>Todo lo que necesitás,<br><span>en un solo lugar</span></h1>
+    <p class="hero-sub">Políticas, procedimientos, recursos y más.</p>
+    <div class="hero-search">
+      <input type="search" id="heroQ" placeholder="¿Qué querés encontrar hoy?" autocomplete="off">
+      <button onclick="doSearch($('#heroQ').value)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="wrap section">
+    <div class="sec-hd"><h2>Módulos</h2></div>
+    <div class="mods" id="modsGrid"></div>
+    <div id="artsSection" style="margin-top:36px;display:none">
+      <div class="sec-hd">
+        <h2 id="artsSectionTitle">Artículos</h2>
+        <button class="btn btn-soft btn-xs" onclick="backToMods()">← Módulos</button>
+      </div>
+      <div class="arts-list" id="artsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BÚSQUEDA -->
+<div id="vSearch" class="wrap">
+  <h2 style="font-size:1.1rem;font-weight:900;margin:24px 0 4px" id="searchTitle"></h2>
+  <div style="font-size:.8125rem;color:var(--muted);margin-bottom:16px" id="searchCount"></div>
+  <div id="searchResults"></div>
+</div>
+
+<!-- ARTÍCULO -->
+<div id="vArticle" class="wrap">
+  <div class="art-wrap" id="artWrap"></div>
+</div>
+
+<!-- ADMIN -->
+<div id="vAdmin" class="wrap">
+  <div class="adm-wrap">
+    <div class="adm-hd">
+      <h2>⚙️ Administración — The Hub 2030</h2>
+      <button class="btn btn-soft" onclick="goHome()">← Volver al Hub</button>
+    </div>
+    <div class="stats-row" id="admStats"></div>
+    <div class="adm-tabs">
+      <button class="adm-tab active" onclick="admTab('modulos',this)">Módulos</button>
+      <button class="adm-tab" onclick="admTab('articulos',this)">Artículos</button>
+    </div>
+    <div id="admContent"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="modal" hidden>
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-bar" id="statusBar"></div>
+
+<script>
+// ========== HELPERS ==========
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hl = (txt,q) => q ? String(txt).replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'), '<mark>$1</mark>') : txt;
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmtBytes = b => b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
+
+function toast(msg,ms=2600){
+  const b=$('#statusBar');b.textContent=msg;b.classList.add('show');
+  setTimeout(()=>b.classList.remove('show'),ms);
+}
+
+// ========== DB ==========
+const LS_KEY='hub2030_v1';
+let DB;
+function loadDB(){
+  try{ DB=JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){}
+  if(!DB||!DB.modulos){
+    DB={
+      modulos:[
+        {id:uid(),nombre:'Introducción al Club Activo 2030',ico:'🏠',color:'#001489',colorBg:'#e8eaf8',desc:'Todo lo que necesitás saber sobre el Club: historia, estructura, valores y primeros pasos.'}
+      ],
+      articulos:[]
+    };
+    saveDB();
+  }
+}
+function saveDB(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(DB));return true;}catch(e){toast('⚠️ Error al guardar');return false;}
+}
+
+// ========== VISTAS ==========
+let currentView='home', currentMod=null, currentArt=null;
+const VIEWS=['vHome','vSearch','vArticle','vAdmin'];
+function showView(id){
+  VIEWS.forEach(v=>$(v==='vHome'?'#vHome':'#'+v)?.$('#'+v)?.[0]||document.getElementById(v)).style && (document.getElementById(v).style.display='none');
+  VIEWS.forEach(v=>{const el=document.getElementById(v);if(el)el.style.display='none';});
+  const el=document.getElementById(id);if(el)el.style.display='';
+  $('#btnAdmin').classList.toggle('on',id==='vAdmin');
+  currentView=id;
+}
+
+function goHome(){currentMod=null;showView('vHome');renderMods();hideArts();}
+function hideArts(){$('#artsSection').style.display='none';}
+function backToMods(){currentMod=null;hideArts();}
+function toggleAdmin(){currentView==='vAdmin'?goHome():goAdmin();}
+function goAdmin(tab){showView('vAdmin');renderAdmStats();admTab(tab||'modulos',$$('.adm-tab')[tab==='articulos'?1:0]);}
+
+// ========== HOME ==========
+function renderMods(){
+  const grid=$('#modsGrid');
+  if(!grid)return;
+  grid.innerHTML=DB.modulos.map(m=>{
+    const cnt=DB.articulos.filter(a=>a.modId===m.id&&a.estado==='publicado').length;
+    return `<div class="mod" onclick="openMod('${m.id}')">
+      <div class="mod-ico" style="background:${m.colorBg};color:${m.color}">${m.ico}</div>
+      <div class="mod-t">${esc(m.nombre)}</div>
+      <div class="mod-d">${esc(m.desc)}</div>
+      <div class="mod-cnt">${cnt} artículo${cnt!==1?'s':''}</div>
+    </div>`;
+  }).join('')||(DB.modulos.length?'':'<div class="empty-mod"><span style="font-size:2rem">📦</span><p>No hay módulos. Creá el primero en Administración.</p></div>');
+}
+
+function openMod(id){
+  currentMod=id;
+  const m=DB.modulos.find(x=>x.id===id);
+  if(!m)return;
+  const arts=DB.articulos.filter(a=>a.modId===id&&a.estado==='publicado');
+  $('#artsSectionTitle').textContent=m.nombre;
+  $('#artsList').innerHTML=arts.length?arts.map(a=>`
+    <div class="art-card" onclick="openArticle('${a.id}')">
+      <div class="art-card-ico" style="background:${m.colorBg};color:${m.color}">${a.ico||'📄'}</div>
+      <div class="art-card-body">
+        <div class="art-card-t">${esc(a.titulo)}</div>
+        <div class="art-card-d">${esc(a.desc||'')}</div>
+        <div class="art-card-meta"><span>📅 ${esc(a.fecha||'—')}</span><span>✍️ ${esc(a.autor||'—')}</span></div>
+      </div>
+    </div>`).join(''):`<div class="empty-mod"><span style="font-size:2rem">📝</span><p>Este módulo aún no tiene artículos publicados.</p></div>`;
+  $('#artsSection').style.display='';
+  $('#artsSection').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ========== ARTÍCULO VIEWER ==========
+function openArticle(id){
+  const a=DB.articulos.find(x=>x.id===id);
+  if(!a)return;
+  const m=DB.modulos.find(x=>x.id===a.modId);
+  currentArt=id;
+  showView('vArticle');
+  const atts=(a.adjuntos||[]).map(f=>`
+    <div class="att-item" onclick="downloadAtt('${a.id}','${f.id}')">
+      <span class="att-ico">${fileIco(f.nombre)}</span>
+      <span class="att-name">${esc(f.nombre)}</span>
+      <span class="att-size">${fmtBytes(f.size)}</span>
+    </div>`).join('');
+  $('#artWrap').innerHTML=`
+    <button class="art-back" onclick="goBack()">← Volver</button>
+    <div class="art-bc">
+      <a href="#" onclick="goHome();return false">Inicio</a> ›
+      ${m?`<a href="#" onclick="openMod('${m.id}');goHome();setTimeout(()=>openMod('${m.id}'),50);return false">${esc(m.nombre)}</a> ›`:''}
+    </div>
+    <h1 class="art-title">${esc(a.titulo)}</h1>
+    <div class="art-meta-row">
+      <span>📅 ${esc(a.fecha||'—')}</span>
+      <span>✍️ ${esc(a.autor||'—')}</span>
+      ${(a.tags||[]).map(t=>`<span class="art-tag">${esc(t)}</span>`).join('')}
+    </div>
+    <div class="art-body">${a.contenido||'<p>Sin contenido.</p>'}</div>
+    ${atts?`<div class="art-attachments"><h4>📎 Archivos adjuntos</h4><div class="att-list">${atts}</div></div>`:''}`;
+}
+
+function goBack(){
+  if(currentMod){showView('vHome');openMod(currentMod);}
+  else goHome();
+}
+
+function fileIco(nombre){
+  const ext=(nombre||'').split('.').pop().toLowerCase();
+  const map={pdf:'📕',doc:'📘',docx:'📘',xls:'📗',xlsx:'📗',ppt:'📙',pptx:'📙',
+    jpg:'🖼️',jpeg:'🖼️',png:'🖼️',gif:'🖼️',mp4:'🎬',mp3:'🎵',zip:'🗜️',rar:'🗜️'};
+  return map[ext]||'📄';
+}
+
+function downloadAtt(artId,attId){
+  const a=DB.articulos.find(x=>x.id===artId);
+  const f=(a?.adjuntos||[]).find(x=>x.id===attId);
+  if(!f||!f.data)return toast('Archivo no disponible');
+  const link=document.createElement('a');
+  link.href=f.data;link.download=f.nombre;link.click();
+}
+
+// ========== BÚSQUEDA ==========
+function doSearch(q){
+  q=(q||'').trim();
+  if(!q){goHome();return;}
+  $('#topQ').value=q;
+  showView('vSearch');
+  const ql=q.toLowerCase();
+  const res=[];
+  DB.articulos.filter(a=>a.estado==='publicado').forEach(a=>{
+    const m=DB.modulos.find(x=>x.id===a.modId);
+    const hay=[a.titulo,a.desc,a.autor,...(a.tags||[])].join(' ').toLowerCase();
+    if(hay.includes(ql)) res.push({a,m});
+  });
+  $('#searchTitle').textContent=`Resultados para "${q}"`;
+  $('#searchCount').textContent=`${res.length} resultado${res.length!==1?'s':''} encontrado${res.length!==1?'s':''}`;
+  $('#searchResults').innerHTML=res.length?res.map(({a,m})=>`
+    <div class="sr" onclick="openArticle('${a.id}')">
+      <div class="sr-t">${hl(esc(a.titulo),q)}</div>
+      <div class="sr-d">${hl(esc(a.desc),q)}</div>
+      <div class="sr-bc"><b>${m?esc(m.nombre):''}</b></div>
+    </div>`).join(''):`<div class="search-empty"><p>No se encontraron resultados para <b>"${esc(q)}"</b></p></div>`;
+}
+
+function clearSearch(){$('#topQ').value='';goHome();}
+
+// ========== ADMIN STATS ==========
+function renderAdmStats(){
+  $('#admStats').innerHTML=[
+    {n:DB.modulos.length,l:'Módulos'},
+    {n:DB.articulos.filter(a=>a.estado==='publicado').length,l:'Publicados'},
+    {n:DB.articulos.filter(a=>a.estado==='borrador').length,l:'Borradores'},
+    {n:DB.articulos.reduce((s,a)=>s+(a.adjuntos||[]).length,0),l:'Adjuntos'},
+  ].map(s=>`<div class="stat"><div class="stat-n">${s.n}</div><div class="stat-l">${s.l}</div></div>`).join('');
+}
+
+function admTab(id,btn){
+  $$('.adm-tab').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  if(id==='modulos')renderAdmModulos();else renderAdmArticulos();
+}
+
+// ========== ADMIN MÓDULOS ==========
+function renderAdmModulos(){
+  const COLS=['#001489','#da291c','#0d7a3c','#8f5600','#5a6080','#8b1fa8'];
+  $('#admContent').innerHTML=`
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+      <button class="btn btn-azul" onclick="modalMod()">+ Nuevo módulo</button>
+    </div>
+    <table class="adm-tbl"><thead><tr>
+      <th>Ícono</th><th>Nombre</th><th>Descripción</th><th>Artículos</th><th></th>
+    </tr></thead><tbody>
+    ${DB.modulos.map(m=>{
+      const cnt=DB.articulos.filter(a=>a.modId===m.id).length;
+      return `<tr>
+        <td style="font-size:1.3rem">${m.ico}</td>
+        <td style="font-weight:700">${esc(m.nombre)}</td>
+        <td style="color:var(--muted);font-size:.8125rem">${esc(m.desc)}</td>
+        <td>${cnt}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-soft btn-xs" onclick="modalMod('${m.id}')">Editar</button>
+          <button class="btn btn-xs" style="background:var(--bad-bg);color:var(--bad);margin-left:6px" onclick="delMod('${m.id}')">Eliminar</button>
+        </td>
+      </tr>`;
+    }).join('')}
+    </tbody></table>`;
+}
+
+const EMOJIS=['🏠','📋','📢','👥','⭐','🗂️','❤️','🏆','📚','🔧','💰','📊','🌐','🎯','🏥','✉️','🌴','⚖️','🏷️','🤝'];
+const COLS=['#001489','#da291c','#0d7a3c','#8f5600','#5a6080','#8b1fa8','#c05c00','#005a8e'];
+
+function modalMod(id){
+  const m=id?DB.modulos.find(x=>x.id===id):null;
+  $('#modalBox').innerHTML=`
+    <h3>${m?'Editar módulo':'Nuevo módulo'}</h3>
+    <div class="field"><label>Nombre</label><input class="inp" id="fm-nom" value="${esc(m?.nombre||'')}"></div>
+    <div class="field"><label>Descripción</label><input class="inp" id="fm-desc" value="${esc(m?.desc||'')}"></div>
+    <div class="field"><label>Ícono</label>
+      <div class="color-row">${EMOJIS.map(e=>`<div class="color-opt${m?.ico===e?' sel':''}" onclick="selOpt(this,'fm-ico','${e}')" style="font-size:1.3rem;background:var(--sf2)">${e}</div>`).join('')}</div>
+      <input type="hidden" id="fm-ico" value="${m?.ico||'📋'}">
+    </div>
+    <div class="field"><label>Color</label>
+      <div class="color-row">${COLS.map(c=>`<div class="color-opt${m?.color===c?' sel':''}" onclick="selOpt(this,'fm-col','${c}')" style="background:${c}"></div>`).join('')}</div>
+      <input type="hidden" id="fm-col" value="${m?.color||COLS[0]}">
+    </div>
+    <div class="foot">
+      <button class="btn btn-soft" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-azul" onclick="saveMod('${id||''}')">Guardar</button>
+    </div>`;
+  openModal();
+}
+
+function selOpt(el,inp,v){
+  el.closest('.color-row').querySelectorAll('.color-opt').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');$('#'+inp).value=v;
+}
+
+function saveMod(id){
+  const nom=$('#fm-nom').value.trim();
+  if(!nom)return toast('Falta el nombre');
+  const color=$('#fm-col').value,ico=$('#fm-ico').value;
+  const colorBg=hexSoft(color);
+  if(id){Object.assign(DB.modulos.find(x=>x.id===id),{nombre:nom,desc:$('#fm-desc').value.trim(),color,ico,colorBg});}
+  else{DB.modulos.push({id:uid(),nombre:nom,desc:$('#fm-desc').value.trim(),color,ico,colorBg});}
+  saveDB();closeModal();renderAdmModulos();renderAdmStats();toast('✅ Módulo guardado');
+}
+
+function delMod(id){
+  const cnt=DB.articulos.filter(a=>a.modId===id).length;
+  if(cnt&&!confirm(`Este módulo tiene ${cnt} artículo(s). ¿Eliminar de todas formas?`))return;
+  DB.modulos=DB.modulos.filter(m=>m.id!==id);
+  DB.articulos=DB.articulos.filter(a=>a.modId!==id);
+  saveDB();renderAdmModulos();renderAdmStats();toast('🗑️ Módulo eliminado');
+}
+
+// ========== ADMIN ARTÍCULOS ==========
+function renderAdmArticulos(){
+  $('#admContent').innerHTML=`
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+      <button class="btn btn-azul" onclick="modalArt()">+ Nuevo artículo</button>
+    </div>
+    <table class="adm-tbl"><thead><tr>
+      <th>Título</th><th>Módulo</th><th>Fecha</th><th>Estado</th><th></th>
+    </tr></thead><tbody>
+    ${DB.articulos.length?DB.articulos.map(a=>{
+      const m=DB.modulos.find(x=>x.id===a.modId);
+      return `<tr>
+        <td style="font-weight:700">${a.ico||'📄'} ${esc(a.titulo)}</td>
+        <td style="font-size:.8125rem;color:var(--muted)">${esc(m?.nombre||'—')}</td>
+        <td style="font-size:.8125rem;color:var(--muted)">${esc(a.fecha||'—')}</td>
+        <td>${a.estado==='publicado'?'<span style="color:var(--ok);font-weight:900;font-size:.78rem">● Publicado</span>':'<span class="draft-pill">Borrador</span>'}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-soft btn-xs" onclick="modalArt('${a.id}')">Editar</button>
+          <button class="btn btn-xs" style="background:var(--bad-bg);color:var(--bad);margin-left:6px" onclick="delArt('${a.id}')">Eliminar</button>
+        </td>
+      </tr>`;
+    }).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">Sin artículos todavía</td></tr>'}
+    </tbody></table>`;
+}
+
+// Editor de artículo — estado temporal
+let _editAtts=[];
+
+function modalArt(id){
+  const a=id?DB.articulos.find(x=>x.id===id):null;
+  _editAtts=a?(a.adjuntos||[]).map(f=>({...f})):[];
+  const ART_EMOJIS=['📄','📝','📋','📃','⚖️','💰','📊','🌐','🎯','🏥','✉️','🌴','❤️','🔧','📚','🏆'];
+  $('#modalBox').className='modal modal-lg';
+  $('#modalBox').innerHTML=`
+    <h3>${a?'Editar artículo':'Nuevo artículo'}</h3>
+    <div class="row2">
+      <div class="field"><label>Módulo</label>
+        <select class="inp" id="fa-mod">
+          ${DB.modulos.map(m=>`<option value="${m.id}" ${a?.modId===m.id?'selected':''}>${m.ico} ${esc(m.nombre)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label>Estado</label>
+        <select class="inp" id="fa-estado">
+          <option value="borrador" ${a?.estado==='borrador'||!a?'selected':''}>Borrador</option>
+          <option value="publicado" ${a?.estado==='publicado'?'selected':''}>Publicado</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Ícono</label>
+      <div class="color-row">${ART_EMOJIS.map(e=>`<div class="color-opt${a?.ico===e||(!a&&e==='📄')?' sel':''}" onclick="selOpt(this,'fa-ico','${e}')" style="font-size:1.1rem;background:var(--sf2)">${e}</div>`).join('')}</div>
+      <input type="hidden" id="fa-ico" value="${a?.ico||'📄'}">
+    </div>
+    <div class="field"><label>Título</label><input class="inp" id="fa-titulo" value="${esc(a?.titulo||'')}"></div>
+    <div class="field"><label>Descripción corta</label><input class="inp" id="fa-desc" value="${esc(a?.desc||'')}"></div>
+    <div class="row2">
+      <div class="field"><label>Fecha</label><input class="inp" id="fa-fecha" value="${esc(a?.fecha||new Date().toLocaleDateString('es-CR',{month:'short',year:'numeric'}))}"></div>
+      <div class="field"><label>Autor</label><input class="inp" id="fa-autor" value="${esc(a?.autor||'')}"></div>
+    </div>
+    <div class="field"><label>Etiquetas (separadas por coma)</label>
+      <input class="inp" id="fa-tags" value="${esc((a?.tags||[]).join(', '))}">
+    </div>
+    <div class="field"><label>Contenido</label>
+      <div class="editor-wrap">
+        <div class="editor-toolbar">
+          <button class="tb-btn" onclick="fmt('bold')" title="Negrita"><b>B</b></button>
+          <button class="tb-btn" onclick="fmt('italic')" title="Cursiva"><i>I</i></button>
+          <button class="tb-btn" onclick="fmt('underline')" title="Subrayado"><u>U</u></button>
+          <div class="tb-sep"></div>
+          <button class="tb-btn" onclick="fmtBlock('h2')" title="Título">H2</button>
+          <button class="tb-btn" onclick="fmtBlock('p')" title="Párrafo">¶</button>
+          <div class="tb-sep"></div>
+          <button class="tb-btn" onclick="fmt('insertUnorderedList')" title="Lista">• Lista</button>
+          <button class="tb-btn" onclick="fmt('insertOrderedList')" title="Lista numerada">1. Lista</button>
+          <div class="tb-sep"></div>
+          <button class="tb-btn" onclick="insertLink()" title="Enlace">🔗</button>
+        </div>
+        <div class="editor-body" id="editorBody" contenteditable="true">${a?.contenido||''}</div>
+      </div>
+    </div>
+    <div class="att-editor">
+      <div class="att-editor-hd">
+        <span>📎 Archivos adjuntos</span>
+        <label class="att-upload-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+          </svg>
+          Adjuntar archivo
+          <input type="file" multiple hidden onchange="addAtts(event)">
+        </label>
+      </div>
+      <div class="att-editor-list" id="attEdList"></div>
+    </div>
+    <div class="foot">
+      <button class="btn btn-soft" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-azul" onclick="saveArt('${id||''}')">💾 Guardar</button>
+    </div>`;
+  renderAttList();
+  openModal();
+  // Foco al editor
+  setTimeout(()=>$('#editorBody')?.focus(),100);
+}
+
+function fmt(cmd){document.execCommand(cmd,false,null);$('#editorBody').focus();}
+function fmtBlock(tag){document.execCommand('formatBlock',false,tag);$('#editorBody').focus();}
+function insertLink(){
+  const url=prompt('URL del enlace:');
+  if(url){document.execCommand('createLink',false,url);$('#editorBody').focus();}
+}
+
+function addAtts(e){
+  const files=[...e.target.files];
+  files.forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      _editAtts.push({id:uid(),nombre:f.name,size:f.size,type:f.type,data:ev.target.result});
+      renderAttList();
+    };
+    reader.readAsDataURL(f);
+  });
+  e.target.value='';
+}
+
+function renderAttList(){
+  const el=$('#attEdList');if(!el)return;
+  el.innerHTML=_editAtts.map(f=>`
+    <div class="att-ed-item">
+      <span>${fileIco(f.nombre)}</span>
+      <span class="att-ed-name">${esc(f.nombre)}</span>
+      <span class="att-ed-size">${fmtBytes(f.size)}</span>
+      <button class="att-del" onclick="delAtt('${f.id}')">✕</button>
+    </div>`).join('')||'<span style="font-size:.8125rem;color:var(--muted)">Sin archivos adjuntos</span>';
+}
+
+function delAtt(id){_editAtts=_editAtts.filter(f=>f.id!==id);renderAttList();}
+
+function saveArt(id){
+  const titulo=$('#fa-titulo').value.trim();
+  if(!titulo)return toast('Falta el título');
+  if(!$('#fa-mod').value)return toast('Seleccioná un módulo');
+  const data={
+    titulo,
+    modId:$('#fa-mod').value,
+    estado:$('#fa-estado').value,
+    ico:$('#fa-ico').value,
+    desc:$('#fa-desc').value.trim(),
+    fecha:$('#fa-fecha').value.trim(),
+    autor:$('#fa-autor').value.trim(),
+    tags:$('#fa-tags').value.split(',').map(x=>x.trim()).filter(Boolean),
+    contenido:$('#editorBody').innerHTML,
+    adjuntos:_editAtts,
+  };
+  if(id){Object.assign(DB.articulos.find(x=>x.id===id),data);}
+  else{DB.articulos.push({id:uid(),...data});}
+  if(saveDB()){closeModal();renderAdmArticulos();renderAdmStats();toast('✅ Artículo guardado');}
+}
+
+function delArt(id){
+  if(!confirm('¿Eliminar este artículo?'))return;
+  DB.articulos=DB.articulos.filter(a=>a.id!==id);
+  saveDB();renderAdmArticulos();renderAdmStats();toast('🗑️ Artículo eliminado');
+}
+
+// ========== MODAL ==========
+function openModal(){$('#modal').hidden=false;}
+function closeModal(){$('#modal').hidden=true;$('#modalBox').className='modal';}
+$('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal();});
+
+// ========== UTILS ==========
+function hexSoft(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},0.12)`;
+}
+
+// ========== SEARCH EVENTS ==========
+$('#topQ').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch(e.target.value);});
+$('#topQ').addEventListener('input',e=>{if(!e.target.value)goHome();});
+$('#heroQ').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch(e.target.value);});
+
+// ========== INIT ==========
+loadDB();
+showView('vHome');
+renderMods();
+</script>
+</body>
+</html>
