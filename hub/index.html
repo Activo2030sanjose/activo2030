@@ -353,16 +353,24 @@ function toast(msg,ms=2600){
 // ========== DB ==========
 const LS_KEY='hub2030_v1';
 let DB;
+const SEED_MOD_NOMBRE='Introducción al Club Activo 2030';
 function loadDB(){
   try{ DB=JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){}
   if(!DB||!DB.modulos){
     DB={
       modulos:[
-        {id:uid(),nombre:'Introducción al Club Activo 2030',ico:'🏠',color:'#001489',colorBg:'#e8eaf8',desc:'Todo lo que necesitás saber sobre el Club: historia, estructura, valores y primeros pasos.'}
+        {id:'mod-intro-2030',nombre:SEED_MOD_NOMBRE,ico:'🏠',color:'#001489',colorBg:'#e8eaf8',desc:'Todo lo que necesitás saber sobre el Club: historia, estructura, valores y primeros pasos.'}
       ],
       articulos:[]
     };
     saveDB();
+  } else {
+    // Migración: asegurar que el módulo de introducción siempre exista
+    const tieneIntro = DB.modulos.some(m=>m.id==='mod-intro-2030'||m.nombre===SEED_MOD_NOMBRE);
+    if(!tieneIntro){
+      DB.modulos.unshift({id:'mod-intro-2030',nombre:SEED_MOD_NOMBRE,ico:'🏠',color:'#001489',colorBg:'#e8eaf8',desc:'Todo lo que necesitás saber sobre el Club: historia, estructura, valores y primeros pasos.'});
+      saveDB();
+    }
   }
 }
 function saveDB(){
