@@ -381,7 +381,6 @@ function saveDB(){
 let currentView='home', currentMod=null, currentArt=null;
 const VIEWS=['vHome','vSearch','vArticle','vAdmin'];
 function showView(id){
-  VIEWS.forEach(v=>$(v==='vHome'?'#vHome':'#'+v)?.$('#'+v)?.[0]||document.getElementById(v)).style && (document.getElementById(v).style.display='none');
   VIEWS.forEach(v=>{const el=document.getElementById(v);if(el)el.style.display='none';});
   const el=document.getElementById(id);if(el)el.style.display='';
   $('#btnAdmin').classList.toggle('on',id==='vAdmin');
