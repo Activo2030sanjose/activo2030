@@ -6,6 +6,7 @@
 <title>La Intranet — Club Activo 20-30</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
 <style>
+[hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --azul:#001489;--azul2:#0a1fa8;--noche:#000a47;--rojo:#da291c;
@@ -44,7 +45,8 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:1rem;l
 .hero h1{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:900;margin-bottom:10px;line-height:1.2}
 .hero h1 em{color:var(--amarillo);font-style:normal}
 .hero-sub{opacity:.7;font-size:.95rem;margin:0 auto 28px;max-width:480px}
-.hero-searchbar{max-width:580px;margin:0 auto;position:relative;background:#fff;border-radius:999px;padding:15px 56px 15px 22px;display:flex;align-items:center}
+.hero-searchbar{max-width:580px;margin:0 auto;position:relative}
+.hero-searchbar input{width:100%;border:none;border-radius:999px;padding:15px 56px 15px 22px;font-size:1rem;font-family:var(--ff);color:#111;background:#fff;outline:none}
 .hero-searchbar button{position:absolute;right:7px;top:50%;transform:translateY(-50%);background:var(--rojo);color:#fff;border:none;border-radius:999px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 
 /* ── LAYOUT ── */
@@ -197,9 +199,9 @@ select.inp{cursor:pointer}
     <div class="hero-label">Intranet del Club</div>
     <h1>Todos los archivos<br><em>en un solo lugar</em></h1>
     <p class="hero-sub">Documentos, reglamentos, formularios, presentaciones y más.</p>
-    <div class="hero-searchbar" onclick="$('#topQ').focus()" style="cursor:text">
-      <span style="color:#888;font-size:1rem;flex:1">¿Qué archivos buscás?</span>
-      <button onclick="event.stopPropagation();$('#topQ').focus()">
+    <div class="hero-searchbar">
+      <input type="search" id="heroQ" placeholder="¿Qué archivos buscás?" autocomplete="off">
+      <button onclick="doSearch($('#heroQ').value)">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       </button>
     </div>
