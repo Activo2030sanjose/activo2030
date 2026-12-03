@@ -165,6 +165,13 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:1rem;l
 .ord{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--azul);font-weight:900;font-size:1rem;cursor:pointer;margin-right:4px}
 .ord:hover:not(:disabled){background:var(--azul);color:#fff}
 .ord:disabled{opacity:.3;cursor:default}
+.art-modo{display:flex;gap:4px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:4px;margin:0 0 22px;scroll-margin-top:80px}
+.art-modo button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 12px;font:inherit;font-weight:900;font-size:.9rem;color:var(--muted);cursor:pointer;transition:.15s}
+.art-modo button.on{background:var(--azul);color:#fff;box-shadow:0 6px 16px -8px rgba(0,20,137,.6)}
+.ed-tabs{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.ed-tab{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font:inherit;font-size:.82rem;font-weight:800;color:var(--muted);cursor:pointer}
+.ed-tab.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.ed-hint{font-size:.78rem;color:var(--muted);margin:0 0 8px}
 /* Resumen y quiz */
 .art-sum{margin:32px 0 0;border-radius:18px;padding:22px 22px 10px;background:linear-gradient(135deg,#001489,#000a47);color:#fff;position:relative;overflow:hidden}
 .art-sum::after{content:'★';position:absolute;right:16px;top:6px;font-size:4rem;color:rgba(254,221,0,.15)}
@@ -695,7 +702,7 @@ function openArticle(id){
       <span class="att-name">${esc(f.nombre)}</span>
       <span class="att-size">${fmtBytes(f.size)}</span>
     </div>`).join('');
-  const texto=String(a.contenido||'').replace(/<[^>]+>/g,' '),min=Math.max(1,Math.round(texto.split(/\s+/).filter(Boolean).length/200));
+  const texto=String((a.texto||a.contenido)||'').replace(/<[^>]+>/g,' '),min=Math.max(1,Math.round(texto.split(/\s+/).filter(Boolean).length/200));
   const pubs=DB.articulos.filter(x=>x.modId===a.modId&&x.estado==='publicado'),ix=pubs.findIndex(x=>x.id===a.id),prev=pubs[ix-1],next=pubs[ix+1];
   $('#artWrap').innerHTML=`
     <header class="art-hero" style="--mc:${m?m.color:'#001489'}">
@@ -712,7 +719,9 @@ function openArticle(id){
     </header>
     <div class="art-wrap">
       <nav class="art-toc" id="artToc" hidden></nav>
-      <div class="art-body rich">${a.contenido||'<p>Sin contenido.</p>'}</div>
+      ${a.texto&&a.contenido?`<div class="art-modo" role="tablist"><button type="button" data-m="v" onclick="artModo('v')">📊 Vista visual</button><button type="button" data-m="t" onclick="artModo('t')">📖 Leer texto completo</button></div>`:''}
+      <div class="art-body rich" data-m="v">${a.contenido||a.texto||'<p>Sin contenido.</p>'}</div>
+      ${a.texto&&a.contenido?`<div class="art-body rich" data-m="t" hidden>${a.texto}</div>`:''}
       ${imgs?`<div class="att-gal${(a.adjuntos||[]).filter(esImg).length===1?' uno':''}">${imgs}</div>`:''}
       ${resumenHTML(a)}
       <div id="artQuiz"></div>
@@ -721,14 +730,24 @@ function openArticle(id){
       ${prev||next?`<div class="art-nav">${prev?`<button onclick="openArticle('${prev.id}')"><small>← Anterior</small><span>${esc(prev.titulo)}</span></button>`:''}${next?`<button class="nx" onclick="openArticle('${next.id}')"><small>Siguiente →</small><span>${esc(next.titulo)}</span></button>`:''}</div>`:''}
     </div>`;
   window.scrollTo(0,0);
-  {const ab=$('#artWrap .art-body');cargarImgs(ab,a);armarCarruseles(ab);armarPops(ab);
-   $$('#artWrap img.hub-img:not(.hub-car-track img),#artWrap .att-img').forEach(im=>im.onclick=()=>verFoto(im.src));
-   iniciarQuiz(a);
-   const hs=[...ab.querySelectorAll('h2')];hs.forEach((h,i)=>h.id='sec-'+i);
-   if(hs.length>=2){const t=$('#artToc');t.innerHTML='<b>En este artículo</b>'+hs.map((h,i)=>`<a href="#sec-${i}" onclick="event.preventDefault();document.getElementById('sec-${i}').scrollIntoView({behavior:'smooth'})"><i>${i+1}</i>${esc(h.textContent)}</a>`).join('');t.hidden=false;}}
+  $$('#artWrap .art-body').forEach(ab=>{cargarImgs(ab,a);armarCarruseles(ab);armarPops(ab);});
+  $$('#artWrap img.hub-img:not(.hub-car-track img),#artWrap .att-img').forEach(im=>im.onclick=()=>verFoto(im.src));
+  iniciarQuiz(a);
+  let modo='v';try{modo=localStorage.getItem('hub-modo')||'v';}catch(e){}
+  artModo($('#artWrap .art-modo')?modo:'v',true);
   $$('.att-img').forEach(async im=>{const f=(a.adjuntos||[]).find(x=>x.id===im.dataset.att);try{im.src=await leerAdj(f);}catch(e){im.alt='No disponible';}});
 }
 
+function artModo(m,ini){
+  const bodies=$$('#artWrap .art-body');if(!bodies.some(b=>b.dataset.m===m))m='v';
+  bodies.forEach(b=>b.hidden=b.dataset.m!==m);
+  $$('#artWrap .art-modo button').forEach(b=>{b.classList.toggle('on',b.dataset.m===m);b.setAttribute('aria-selected',b.dataset.m===m);});
+  if(!ini){try{localStorage.setItem('hub-modo',m);}catch(e){}}
+  const ab=bodies.find(b=>b.dataset.m===m),t=$('#artToc');t.hidden=true;$$('#artWrap h2[id^=sec-]').forEach(h=>h.removeAttribute('id'));
+  const hs=[...ab.querySelectorAll('h2')].filter(h=>!h.closest('.htl'));hs.forEach((h,i)=>h.id='sec-'+i);
+  if(hs.length>=2){t.innerHTML='<b>En este artículo</b>'+hs.map((h,i)=>`<a href="#sec-${i}" onclick="event.preventDefault();document.getElementById('sec-${i}').scrollIntoView({behavior:'smooth'})"><i>${i+1}</i>${esc(h.textContent)}</a>`).join('');t.hidden=false;}
+  if(!ini)$('#artWrap .art-modo').scrollIntoView({behavior:'smooth',block:'start'});
+}
 function goBack(){
   if(currentMod){showView('vHome');openMod(currentMod);}
   else goHome();
@@ -766,7 +785,7 @@ function doSearch(q){
   const res=[];
   DB.articulos.filter(a=>a.estado==='publicado').forEach(a=>{
     const m=DB.modulos.find(x=>x.id===a.modId);
-    const hay=[a.titulo,a.desc,a.autor,...(a.tags||[]),String(a.contenido||'').replace(/<[^>]+>/g,' '),a.resumen||''].join(' ').toLowerCase();
+    const hay=[a.titulo,a.desc,a.autor,...(a.tags||[]),String(a.contenido||'').replace(/<[^>]+>/g,' '),String(a.texto||'').replace(/<[^>]+>/g,' '),a.resumen||''].join(' ').toLowerCase();
     if(hay.includes(ql)) res.push({a,m});
   });
   $('#searchTitle').textContent=`Resultados para "${q}"`;
@@ -921,7 +940,7 @@ let _editAtts=[];
 function modalArt(id){
   const a=id?DB.articulos.find(x=>x.id===id):null;
   _editAtts=a?(a.adjuntos||[]).map(f=>({...f})):[];
-  _editImgs={};_rng=null;
+  _editImgs={};_rng=null;_bufs={principal:a?.contenido||'',texto:a?.texto||''};_tabEd='principal';_editArt=a;
   _qz=a?JSON.parse(JSON.stringify(a.quiz||[])):[];
   $('#modalBox').className='modal modal-lg';
   $('#modalBox').innerHTML=`
@@ -952,6 +971,8 @@ function modalArt(id){
       <input class="inp" id="fa-tags" value="${esc((a?.tags||[]).join(', '))}">
     </div>
     <div class="field"><label>Contenido</label>
+      <div class="ed-tabs"><button type="button" class="ed-tab on" data-k="principal" onclick="edTab('principal')">📊 Contenido principal</button><button type="button" class="ed-tab" data-k="texto" onclick="edTab('texto')">📖 Texto completo (opcional)</button></div>
+      <p class="ed-hint" id="edHint">Lo que el lector ve primero: línea de tiempo, imágenes, recuadros…</p>
       <div class="editor-wrap">
         <div class="editor-toolbar" onmousedown="if(event.target.closest('button'))event.preventDefault()">
           <select class="tb-sel" title="Estilo de texto" onchange="fmtBlock(this.value);this.selectedIndex=0">
@@ -1115,16 +1136,27 @@ function qzRender(){const el=$('#qzList');if(!el)return;el.innerHTML=_qz.map((x,
   <input class="inp qz-exp" placeholder="Explicación al responder (opcional)" value="${esc(x.exp||'')}">
 </div>`).join('')||'<p style="font-size:.8rem;color:var(--muted);margin-bottom:8px">Sin preguntas todavía.</p>';}
 function qzAdd(){qzLeer();_qz.push({p:'',ops:['','','',''],ok:0,exp:''});qzRender();}
+let _bufs={principal:'',texto:''},_tabEd='principal',_editArt=null;
+function edTab(k){
+  if(k===_tabEd)return;_bufs[_tabEd]=$('#editorBody').innerHTML;_tabEd=k;_rng=null;
+  const ed=$('#editorBody');ed.innerHTML=_bufs[k];if(_editArt)cargarImgs(ed,_editArt);
+  $$('.ed-tab').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  $('#edHint').textContent=k==='texto'?'Opcional: la historia escrita completa. Si lo llenás, el lector puede elegir entre la vista visual y este texto.':'Lo que el lector ve primero: línea de tiempo, imágenes, recuadros…';
+}
 function extraerImgs(id){
   const prev=id?(DB.articulos.find(x=>x.id===id)?.imgs||[]):[];
-  const box=$('#editorBody').cloneNode(true),imgs=[];
+  _bufs[_tabEd]=$('#editorBody').innerHTML;const imgs=[],out={};
+  for(const k of ['principal','texto']){
+  const box=document.createElement('div');box.innerHTML=_bufs[k]||'';
   box.querySelectorAll('img[data-hubimg]').forEach(im=>{
     const iid=im.dataset.hubimg,old=prev.find(x=>x.id===iid);
-    if(old)imgs.push(old);else if(_editImgs[iid])imgs.push({id:iid,nombre:'imagen',type:'image',size:0,data:_editImgs[iid]});
+    if(imgs.some(x=>x.id===iid)){}else if(old)imgs.push(old);else if(_editImgs[iid])imgs.push({id:iid,nombre:'imagen',type:'image',size:0,data:_editImgs[iid]});
     im.removeAttribute('src');
   });
   box.querySelectorAll('[contenteditable]').forEach(e=>{if(!e.classList.contains('hub-car'))e.removeAttribute('contenteditable');});
-  return {contenido:box.innerHTML,imgs};
+  out[k]=box.textContent.trim()||box.querySelector('img,.htl,.hub-car')?box.innerHTML:'';
+  }
+  return {contenido:out.principal,texto:out.texto,imgs};
 }
 function saveArt(id){
   if($('#htmlCode')&&$('#htmlCode').value.trim())insCodigo();
