@@ -1219,6 +1219,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hubPop').hidde
 addEventListener('scroll',()=>{const pr=$('#artProg');if(currentView!=='vArticle'){pr.hidden=true;return;}
   const h=document.documentElement,max=h.scrollHeight-h.clientHeight;pr.hidden=false;pr.firstElementChild.style.width=(max>0?Math.min(100,h.scrollTop/max*100):0)+'%';},{passive:true});
 
+// ========== "Costa Rica" nunca se separa en dos líneas ==========
+(function(){
+  const RX=/Costa[ \t\n]+Rica/g;
+  const fix=root=>{if(!root||root.nodeType===1&&(root.closest('[contenteditable],#modal,textarea')))return;
+    const w=document.createTreeWalker(root.nodeType===3?root.parentNode:root,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){if(RX.test(n.data)&&!n.parentElement.closest('[contenteditable],#modal,textarea,script,style')){n.data=n.data.replace(RX,'Costa Rica');}RX.lastIndex=0;}};
+  fix(document.body);
+  new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(x=>fix(x.nodeType===3?x:x));})).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+
 // ========== MODAL ==========
 function openModal(){$('#modal').hidden=false;$('#modal').classList.add('open');}
 function closeModal(){$('#modal').hidden=true;$('#modal').classList.remove('open');$('#modalBox').className='modal';}
