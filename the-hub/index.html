@@ -165,9 +165,14 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:1rem;l
 .ord{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--azul);font-weight:900;font-size:1rem;cursor:pointer;margin-right:4px}
 .ord:hover:not(:disabled){background:var(--azul);color:#fff}
 .ord:disabled{opacity:.3;cursor:default}
-.art-modo{display:flex;gap:4px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:4px;margin:0 0 22px;scroll-margin-top:80px}
-.art-modo button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 12px;font:inherit;font-weight:900;font-size:.9rem;color:var(--muted);cursor:pointer;transition:.15s}
-.art-modo button.on{background:var(--azul);color:#fff;box-shadow:0 6px 16px -8px rgba(0,20,137,.6)}
+.art-mas{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:26px 0;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,var(--azul-cl),var(--surface));border:2px dashed var(--azul)}
+.art-mas-t b{display:block;font-size:1.05rem;font-weight:900;color:var(--azul)}
+.art-mas-t span{font-size:.88rem;color:var(--muted)}
+.art-mas button{border:0;background:var(--rojo);color:#fff;font:inherit;font-weight:900;border-radius:999px;padding:12px 22px;cursor:pointer;box-shadow:0 8px 20px -8px rgba(218,41,28,.7);transition:.15s}
+.art-mas button:hover{transform:translateY(-2px)}
+.art-mas button.on{background:var(--azul);box-shadow:none}
+.art-texto{scroll-margin-top:80px;padding-top:6px;animation:pu .3s}
+@media(max-width:640px){.art-mas button{width:100%}}
 .ed-tabs{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
 .ed-tab{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font:inherit;font-size:.82rem;font-weight:800;color:var(--muted);cursor:pointer}
 .ed-tab.on{background:var(--azul);color:#fff;border-color:var(--azul)}
@@ -719,9 +724,9 @@ function openArticle(id){
     </header>
     <div class="art-wrap">
       <nav class="art-toc" id="artToc" hidden></nav>
-      ${a.texto&&a.contenido?`<div class="art-modo" role="tablist"><button type="button" data-m="v" onclick="artModo('v')">📊 Vista visual</button><button type="button" data-m="t" onclick="artModo('t')">📖 Leer texto completo</button></div>`:''}
       <div class="art-body rich" data-m="v">${a.contenido||a.texto||'<p>Sin contenido.</p>'}</div>
-      ${a.texto&&a.contenido?`<div class="art-body rich" data-m="t" hidden>${a.texto}</div>`:''}
+      ${a.texto&&a.contenido?`<div class="art-mas"><div class="art-mas-t"><b>📖 ¿Querés leer más sobre este tema?</b><span>Leé la historia completa en texto.</span></div><button type="button" id="btnMas" aria-expanded="false" onclick="leerMas()">Leer historia completa</button></div>
+      <div class="art-body rich art-texto" data-m="t" hidden>${a.texto}</div>`:''}
       ${imgs?`<div class="att-gal${(a.adjuntos||[]).filter(esImg).length===1?' uno':''}">${imgs}</div>`:''}
       ${resumenHTML(a)}
       <div id="artQuiz"></div>
@@ -733,20 +738,19 @@ function openArticle(id){
   $$('#artWrap .art-body').forEach(ab=>{cargarImgs(ab,a);armarCarruseles(ab);armarPops(ab);});
   $$('#artWrap img.hub-img:not(.hub-car-track img),#artWrap .att-img').forEach(im=>im.onclick=()=>verFoto(im.src));
   iniciarQuiz(a);
-  let modo='v';try{modo=localStorage.getItem('hub-modo')||'v';}catch(e){}
-  artModo($('#artWrap .art-modo')?modo:'v',true);
+  hacerIndice($('#artWrap .art-body[data-m=v]'));
   $$('.att-img').forEach(async im=>{const f=(a.adjuntos||[]).find(x=>x.id===im.dataset.att);try{im.src=await leerAdj(f);}catch(e){im.alt='No disponible';}});
 }
 
-function artModo(m,ini){
-  const bodies=$$('#artWrap .art-body');if(!bodies.some(b=>b.dataset.m===m))m='v';
-  bodies.forEach(b=>b.hidden=b.dataset.m!==m);
-  $$('#artWrap .art-modo button').forEach(b=>{b.classList.toggle('on',b.dataset.m===m);b.setAttribute('aria-selected',b.dataset.m===m);});
-  if(!ini){try{localStorage.setItem('hub-modo',m);}catch(e){}}
-  const ab=bodies.find(b=>b.dataset.m===m),t=$('#artToc');t.hidden=true;$$('#artWrap h2[id^=sec-]').forEach(h=>h.removeAttribute('id'));
+function hacerIndice(ab){
+  const t=$('#artToc');t.hidden=true;$$('#artWrap h2[id^=sec-]').forEach(h=>h.removeAttribute('id'));
   const hs=[...ab.querySelectorAll('h2')].filter(h=>!h.closest('.htl'));hs.forEach((h,i)=>h.id='sec-'+i);
   if(hs.length>=2){t.innerHTML='<b>En este artículo</b>'+hs.map((h,i)=>`<a href="#sec-${i}" onclick="event.preventDefault();document.getElementById('sec-${i}').scrollIntoView({behavior:'smooth'})"><i>${i+1}</i>${esc(h.textContent)}</a>`).join('');t.hidden=false;}
-  if(!ini)$('#artWrap .art-modo').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function leerMas(){
+  const tx=$('#artWrap .art-texto'),b=$('#btnMas'),abrir=tx.hidden;
+  tx.hidden=!abrir;b.textContent=abrir?'Ocultar historia completa':'Leer historia completa';b.setAttribute('aria-expanded',abrir);b.classList.toggle('on',abrir);
+  if(abrir)tx.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function goBack(){
   if(currentMod){showView('vHome');openMod(currentMod);}
@@ -1141,7 +1145,7 @@ function edTab(k){
   if(k===_tabEd)return;_bufs[_tabEd]=$('#editorBody').innerHTML;_tabEd=k;_rng=null;
   const ed=$('#editorBody');ed.innerHTML=_bufs[k];if(_editArt)cargarImgs(ed,_editArt);
   $$('.ed-tab').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
-  $('#edHint').textContent=k==='texto'?'Opcional: la historia escrita completa. Si lo llenás, el lector puede elegir entre la vista visual y este texto.':'Lo que el lector ve primero: línea de tiempo, imágenes, recuadros…';
+  $('#edHint').textContent=k==='texto'?'Opcional: la historia escrita completa. Al lector le aparece el botón «¿Querés leer más sobre este tema?» para desplegarla.':'Lo que el lector ve primero: línea de tiempo, imágenes, recuadros…';
 }
 function extraerImgs(id){
   const prev=id?(DB.articulos.find(x=>x.id===id)?.imgs||[]):[];
