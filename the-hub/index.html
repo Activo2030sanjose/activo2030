@@ -1124,6 +1124,7 @@ function extraerImgs(id){
   return {contenido:box.innerHTML,imgs};
 }
 function saveArt(id){
+  if($('#htmlCode')&&$('#htmlCode').value.trim())insCodigo();
   const titulo=$('#fa-titulo').value.trim();
   if(!titulo)return toast('Falta el título');
   if(!$('#fa-mod').value)return toast('Seleccioná un módulo');
