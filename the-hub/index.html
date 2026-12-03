@@ -154,6 +154,10 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:1rem;l
 @media(max-width:600px){.rich .htl-roots{grid-template-columns:1fr}.rich .htl-line{padding-left:14px}.rich .htl-line::before{left:24px}.rich .htl-ev{grid-template-columns:1fr;padding-left:30px}.rich .htl-ev::before{left:3px;top:2px;width:14px;height:14px;border-width:3px}.rich .htl-yr{width:auto;display:flex;align-items:baseline;gap:8px;padding:0 0 6px;font-size:1rem}.rich .htl-yr small{margin:0}.rich .htl-steps b{width:36px;height:36px;font-size:.7rem}.rich .htl-steps div:not(:last-child)::after{top:17px;left:calc(50% + 18px);right:calc(-50% + 18px)}.rich .htl-steps span{font-size:.75rem}}
 .html-panel{padding:10px;background:var(--sf2);border-bottom:1px solid var(--line)}
 .html-panel textarea{width:100%;min-height:140px;font-family:monospace;font-size:.78rem;border:1.5px solid var(--line);border-radius:8px;padding:8px;background:var(--surface);color:var(--fg)}
+@media(max-width:700px){.adm-tbl{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.adm-tbl td,.adm-tbl th{white-space:nowrap}.adm-tbl td:nth-child(4){white-space:normal;min-width:180px}}
+.ord{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--azul);font-weight:900;font-size:1rem;cursor:pointer;margin-right:4px}
+.ord:hover:not(:disabled){background:var(--azul);color:#fff}
+.ord:disabled{opacity:.3;cursor:default}
 /* Resumen y quiz */
 .art-sum{margin:32px 0 0;border-radius:18px;padding:22px 22px 10px;background:linear-gradient(135deg,#001489,#000a47);color:#fff;position:relative;overflow:hidden}
 .art-sum::after{content:'★';position:absolute;right:16px;top:6px;font-size:4rem;color:rgba(254,221,0,.15)}
@@ -542,7 +546,7 @@ async function cargarHub(){
     const P=pub?await A.descifrar(HUBK,pub):null, B=bor?await A.descifrar(S.maestra,bor):null;
     if(P||B){ DB={modulos:(P&&P.modulos)||[],articulos:[...((P&&P.articulos)||[]),...((B&&B.articulos)||[])]}; }
     else { let L=null; try{L=JSON.parse(localStorage.getItem(LS_KEY));}catch(e){} DB=L&&L.modulos?{modulos:L.modulos,articulos:L.articulos||[]}:{modulos:[],articulos:[]}; }
-    asegurarIntro(); ADJ_GUARDADOS=adjIds();
+    ordenar();asegurarIntro(); ADJ_GUARDADOS=adjIds();
     if(P||B) sincronizarAccesos().catch(()=>{});
   } else {
     const e=LL&&LL.u&&S.firma&&LL.u[await A.sha(S.firma)];
@@ -550,9 +554,14 @@ async function cargarHub(){
     HUBK=(await A.descifrar(S.firma,e)).k;
     const pub=await leerHub('hub/publicado.json');
     DB=pub?await A.descifrar(HUBK,pub):{modulos:[],articulos:[]};
-    DB.articulos=(DB.articulos||[]).filter(a=>a.estado==='publicado');
+    DB.articulos=(DB.articulos||[]).filter(a=>a.estado==='publicado');ordenar();
   }
 }
+function ordenar(){const k=x=>x.orden??1e9;DB.modulos=(DB.modulos||[]).map((x,i)=>[x,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(x=>x[0]);DB.articulos=(DB.articulos||[]).map((x,i)=>[x,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(x=>x[0]);}
+let _tOrden=null;
+function guardarOrden(){clearTimeout(_tOrden);toast('Orden cambiado…');_tOrden=setTimeout(()=>guardarHub('orden'),1500);}
+function moverArt(id,d){const L=DB.articulos,i=L.findIndex(a=>a.id===id);if(i<0)return;let j=i+d;while(j>=0&&j<L.length&&L[j].modId!==L[i].modId)j+=d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];renderAdmArticulos();guardarOrden();}
+function moverMod(id,d){const L=DB.modulos,i=L.findIndex(m=>m.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];renderAdmModulos();guardarOrden();}
 async function ctxAdmin(){
   if(CTX)return CTX;
   const D=await A.descifrar(S.maestra,await A.leer('datos.json'));
@@ -577,6 +586,7 @@ async function sincronizarAccesos(){
 async function guardarHub(msg){
   toast('Guardando…',60000);
   try{
+    DB.articulos.forEach((a,i)=>a.orden=i);DB.modulos.forEach((m,i)=>m.orden=i);
     const {llave}=await archivoLlaves(), arch={'hub/llave.json':llave};
     for(const a of DB.articulos) for(const f of [...(a.adjuntos||[]),...(a.imgs||[])]) if(f.data){
       f.k=await A.nuevaLlave(); arch['hub/adj/'+f.id+'.json']=await A.cifrar(f.k,{data:f.data}); ADJ_CACHE[f.id]=f.data; delete f.data;
@@ -773,11 +783,12 @@ function renderAdmModulos(){
       <button class="btn btn-azul" onclick="modalMod()">+ Nuevo módulo</button>
     </div>
     <table class="adm-tbl"><thead><tr>
-      <th>Ícono</th><th>Nombre</th><th>Descripción</th><th>Artículos</th><th></th>
+      <th>Orden</th><th>Ícono</th><th>Nombre</th><th>Descripción</th><th>Artículos</th><th></th>
     </tr></thead><tbody>
-    ${DB.modulos.map(m=>{
+    ${DB.modulos.map((m,i)=>{
       const cnt=DB.articulos.filter(a=>a.modId===m.id).length;
       return `<tr>
+        <td style="white-space:nowrap"><button class="ord" title="Subir" ${i===0?'disabled':''} onclick="moverMod('${m.id}',-1)">↑</button><button class="ord" title="Bajar" ${i===DB.modulos.length-1?'disabled':''} onclick="moverMod('${m.id}',1)">↓</button></td>
         <td style="font-size:1.3rem">${m.ico}</td>
         <td style="font-weight:700">${esc(m.nombre)}</td>
         <td style="color:var(--muted);font-size:.8125rem">${esc(m.desc)}</td>
@@ -845,11 +856,12 @@ function renderAdmArticulos(){
       <button class="btn btn-azul" onclick="modalArt()">+ Nuevo artículo</button>
     </div>
     <table class="adm-tbl"><thead><tr>
-      <th>Título</th><th>Módulo</th><th>Fecha</th><th>Estado</th><th></th>
+      <th>Orden</th><th>Título</th><th>Módulo</th><th>Fecha</th><th>Estado</th><th></th>
     </tr></thead><tbody>
-    ${DB.articulos.length?DB.articulos.map(a=>{
-      const m=DB.modulos.find(x=>x.id===a.modId);
+    ${DB.articulos.length?DB.modulos.flatMap(mm=>DB.articulos.filter(a=>a.modId===mm.id)).concat(DB.articulos.filter(a=>!DB.modulos.some(mm=>mm.id===a.modId))).map(a=>{
+      const m=DB.modulos.find(x=>x.id===a.modId),hm=DB.articulos.filter(x=>x.modId===a.modId),k=hm.indexOf(a);
       return `<tr>
+        <td style="white-space:nowrap"><button class="ord" title="Subir" ${k===0?'disabled':''} onclick="moverArt('${a.id}',-1)">↑</button><button class="ord" title="Bajar" ${k===hm.length-1?'disabled':''} onclick="moverArt('${a.id}',1)">↓</button></td>
         <td style="font-weight:700">${a.ico||'📄'} ${esc(a.titulo)}</td>
         <td style="font-size:.8125rem;color:var(--muted)">${esc(m?.nombre||'—')}</td>
         <td style="font-size:.8125rem;color:var(--muted)">${esc(a.fecha||'—')}</td>
@@ -859,7 +871,7 @@ function renderAdmArticulos(){
           <button class="btn btn-xs" style="background:var(--bad-bg);color:var(--bad);margin-left:6px" onclick="delArt('${a.id}')">Eliminar</button>
         </td>
       </tr>`;
-    }).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">Sin artículos todavía</td></tr>'}
+    }).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">Sin artículos todavía</td></tr>'}
     </tbody></table>`;
 }
 
