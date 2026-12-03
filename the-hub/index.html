@@ -105,6 +105,55 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:1rem;l
 .hub-popbox.foto{max-width:min(1100px,96vw);padding:0;background:#000;border-top:0}
 .hub-popbox.foto img{display:block;width:100%;max-height:86vh;object-fit:contain}
 .hub-popbox.foto .hub-popx{background:rgba(255,255,255,.9);color:#000}
+.rich .htl{margin:8px 0 24px;border-radius:20px;overflow:hidden;background:var(--sf2);border:1.5px solid var(--line);font-size:1rem;line-height:1.45}
+.rich .htl-hd{background:radial-gradient(circle at 88% 10%,rgba(254,221,0,.25),transparent 40%),linear-gradient(135deg,#001489,#000a47);color:#fff;padding:26px 24px 24px}
+.rich .htl-hd .htl-k{font-size:.72rem;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#fedd00;margin:0 0 6px}
+.rich .htl-hd h2{border:0;padding:0;margin:0 0 8px;font-size:clamp(1.4rem,4vw,2rem);line-height:1.1;color:#fff}
+.rich .htl-hd h2 em{font-style:normal;color:#fedd00}
+.rich .htl-hd p{margin:0;opacity:.85}
+.rich .htl-band{height:6px;background:linear-gradient(90deg,#fedd00 33.3%,#da291c 33.3% 66.6%,#001489 66.6%)}
+.rich .htl-roots{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px 18px 4px}
+.rich .htl-root{background:var(--surface);border-radius:16px;padding:16px;border:1.5px solid var(--line)}
+.rich .htl-root .htl-y{display:inline-block;background:#000a47;color:#fedd00;font-weight:900;font-size:.78rem;border-radius:99px;padding:3px 11px;margin-bottom:8px}
+.rich .htl-root h3{margin:0 0 4px;font-size:1.15rem;color:var(--fg)}
+.rich .htl-pl{font-size:.8rem;font-weight:900;color:#da291c;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.rich .htl-root p{margin:0;font-size:.92rem;color:var(--muted)}
+.rich .htl-root .htl-em{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:.82rem;font-weight:700;color:var(--fg)}
+.rich .htl-line{position:relative;padding:18px 18px 4px 18px}
+.rich .htl-line::before{content:'';position:absolute;left:80px;top:18px;bottom:22px;width:3px;border-radius:3px;background:linear-gradient(#001489,#da291c)}
+.rich .htl-ev{display:grid;grid-template-columns:86px 1fr;margin-bottom:12px;position:relative}
+.rich .htl-ev::before{content:'';position:absolute;left:55px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--surface);border:4px solid #001489;z-index:1}
+.rich .htl-yr{font-weight:900;color:#001489;font-size:1.05rem;padding-top:10px;line-height:1.05;width:52px}
+.rich .htl-yr small{display:block;font-size:.66rem;font-weight:700;color:var(--muted);margin-top:2px}
+.rich .htl-card{background:var(--surface);border-radius:14px;padding:12px 14px;border:1.5px solid var(--line);min-width:0}
+.rich .htl-card .htl-pl{margin-bottom:3px;font-size:.72rem}
+.rich .htl-card h4{margin:0 0 3px;font-size:1.02rem;font-weight:900;color:var(--fg)}
+.rich .htl-card p{margin:0;font-size:.9rem;color:var(--muted)}
+.rich .htl-ev.htl-on::before{border-color:#da291c;box-shadow:0 0 0 5px rgba(218,41,28,.2)}
+.rich .htl-ev.htl-on .htl-yr{color:#da291c}
+.rich .htl-ev.htl-on .htl-card{background:linear-gradient(135deg,#da291c,#a3170c);border:0;box-shadow:0 14px 30px -14px rgba(218,41,28,.7)}
+.rich .htl-ev.htl-on .htl-card h4,.rich .htl-ev.htl-on .htl-card p{color:#fff}
+.rich .htl-ev.htl-on .htl-pl,.rich .htl-ev.htl-top .htl-pl{color:#fedd00}
+.rich .htl-ev.htl-top::before{border-color:#fedd00;background:#000a47}
+.rich .htl-ev.htl-top .htl-card{background:#000a47;border:0}
+.rich .htl-ev.htl-top .htl-card h4{color:#fedd00}
+.rich .htl-ev.htl-top .htl-card p{color:#fff;opacity:.88}
+.rich .htl-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rich .htl-stats span{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 12px;font-size:.78rem;font-weight:700;color:#fff}
+.rich .htl-stats b{display:block;font-size:1.2rem;color:#fedd00;white-space:nowrap}
+.rich .htl-ruta{margin:6px 18px 18px;background:var(--surface);border-radius:16px;border:1.5px solid var(--line);padding:16px}
+.rich .htl-ruta .htl-k{font-size:.72rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#001489;margin:0 0 12px}
+.rich .htl-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.rich .htl-steps div{position:relative}
+.rich .htl-steps b{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 6px;border-radius:50%;background:#001489;color:#fff;font-size:.78rem;position:relative;z-index:1}
+.rich .htl-steps div:not(:last-child)::after{content:'';position:absolute;top:20px;left:calc(50% + 21px);right:calc(-50% + 21px);height:3px;background:repeating-linear-gradient(90deg,#fedd00 0 7px,transparent 7px 12px)}
+.rich .htl-steps .htl-on b{background:#da291c;box-shadow:0 0 0 4px rgba(218,41,28,.2)}
+.rich .htl-steps span{display:block;font-weight:900;font-size:.85rem;color:var(--fg)}
+.rich .htl-steps small{font-size:.72rem;color:var(--muted)}
+.rich .htl-ft{background:#000a47;color:#fff;padding:16px 20px;font-style:italic;font-size:.92rem;margin:0}
+@media(max-width:600px){.rich .htl-roots{grid-template-columns:1fr}.rich .htl-line{padding-left:14px}.rich .htl-line::before{left:24px}.rich .htl-ev{grid-template-columns:1fr;padding-left:30px}.rich .htl-ev::before{left:3px;top:2px;width:14px;height:14px;border-width:3px}.rich .htl-yr{width:auto;display:flex;align-items:baseline;gap:8px;padding:0 0 6px;font-size:1rem}.rich .htl-yr small{margin:0}.rich .htl-steps b{width:36px;height:36px;font-size:.7rem}.rich .htl-steps div:not(:last-child)::after{top:17px;left:calc(50% + 18px);right:calc(-50% + 18px)}.rich .htl-steps span{font-size:.75rem}}
+.html-panel{padding:10px;background:var(--sf2);border-bottom:1px solid var(--line)}
+.html-panel textarea{width:100%;min-height:140px;font-family:monospace;font-size:.78rem;border:1.5px solid var(--line);border-radius:8px;padding:8px;background:var(--surface);color:var(--fg)}
 /* Resumen y quiz */
 .art-sum{margin:32px 0 0;border-radius:18px;padding:22px 22px 10px;background:linear-gradient(135deg,#001489,#000a47);color:#fff;position:relative;overflow:hidden}
 .art-sum::after{content:'★';position:absolute;right:16px;top:6px;font-size:4rem;color:rgba(254,221,0,.15)}
@@ -879,6 +928,11 @@ function modalArt(id){
             <option value="">Recuadro…</option><option value="info">ℹ️ Información</option><option value="tip">💡 Consejo</option><option value="imp">⚠️ Importante</option>
           </select>
           <button class="tb-btn" onclick="fmt('removeFormat')" title="Quitar formato">⨯ Formato</button>
+          <button class="tb-btn" onclick="$('#htmlPanel').hidden=!$('#htmlPanel').hidden" title="Pegar código HTML">&lt;/&gt; HTML</button>
+        </div>
+        <div class="html-panel" id="htmlPanel" hidden>
+          <textarea id="htmlCode" placeholder="Pegá aquí el código HTML…"></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button class="btn btn-soft btn-xs" type="button" onclick="$('#htmlPanel').hidden=true">Cancelar</button><button class="btn btn-azul btn-xs" type="button" onclick="insCodigo()">Insertar en el cursor</button></div>
         </div>
         <div class="editor-body rich" id="editorBody" contenteditable="true">${a?.contenido||''}</div>
       </div>
@@ -936,6 +990,17 @@ async function insImgs(inp,carrusel){
 }
 function insPop(){insHTML('<div class="hub-pop"><p><span class="hub-pop-btn">Ver más</span></p><div class="hub-pop-body"><h3>Título del pop-up</h3><p>Escribí aquí lo que se ve al abrir el pop-up.</p></div></div><p><br></p>');}
 function insCall(t){if(!t)return;insHTML('<div class="hub-call '+t+'"><p>Escribí aquí el texto destacado.</p></div><p><br></p>');}
+function insCodigo(){
+  const t=document.createElement('template');t.innerHTML=$('#htmlCode').value;
+  t.content.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach(e=>e.remove());
+  t.content.querySelectorAll('*').forEach(e=>[...e.attributes].forEach(at=>{if(/^on/i.test(at.name)||/^\s*javascript:/i.test(at.value))e.removeAttribute(at.name);}));
+  const div=document.createElement('div');div.appendChild(t.content);if(!div.innerHTML.trim())return toast('Pegá el código primero');
+  restoreSel();const r=getSelection().getRangeAt(0),ed=$('#editorBody');
+  let blk=r.startContainer;while(blk&&blk.parentNode!==ed)blk=blk.parentNode;
+  const frag=document.createDocumentFragment();while(div.firstChild)frag.appendChild(div.firstChild);const p=document.createElement('p');p.innerHTML='<br>';frag.appendChild(p);
+  if(blk&&blk!==ed){if(!blk.textContent.trim()&&!blk.querySelector('img'))blk.replaceWith(frag);else blk.after(frag);}else ed.appendChild(frag);
+  _rng=document.createRange();_rng.setStart(p,0);_rng.collapse(true);$('#htmlCode').value='';$('#htmlPanel').hidden=true;toast('✅ HTML insertado');
+}
 function insAcc(){insHTML('<details class="hub-acc" open><summary>Título del desplegable</summary><div><p>Contenido del desplegable…</p></div></details><p><br></p>');}
 // Carga las imágenes guardadas (cifradas) dentro de un bloque de contenido
 function cargarImgs(cont,a){
