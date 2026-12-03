@@ -96,8 +96,42 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:1rem;l
 .mod-t{font-weight:900;font-size:1rem;margin-bottom:6px;color:#fff}
 .mod-d{font-size:.875rem;color:#c8ccee;line-height:1.5}
 .mod-cnt{font-size:.8rem;color:#c8ccee;margin-top:10px;font-weight:700}
-.att-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:18px 0}
-.att-img{width:100%;border-radius:10px;border:1.5px solid var(--line);background:var(--sf2);min-height:120px;object-fit:cover}
+.att-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:24px 0}
+.att-img{width:100%;aspect-ratio:4/3;border-radius:14px;background:var(--sf2);object-fit:cover;cursor:zoom-in;box-shadow:0 12px 30px -14px rgba(0,10,71,.5);transition:.2s}
+.att-img:hover{transform:scale(1.02)}
+.att-gal.uno{grid-template-columns:1fr}
+.att-gal.uno .att-img{aspect-ratio:auto;height:auto;max-height:75vh;object-fit:contain;background:transparent}
+.rich img.hub-img{cursor:zoom-in}
+.hub-popbox.foto{max-width:min(1100px,96vw);padding:0;background:#000;border-top:0}
+.hub-popbox.foto img{display:block;width:100%;max-height:86vh;object-fit:contain}
+.hub-popbox.foto .hub-popx{background:rgba(255,255,255,.9);color:#000}
+/* Resumen y quiz */
+.art-sum{margin:32px 0 0;border-radius:18px;padding:22px 22px 10px;background:linear-gradient(135deg,#001489,#000a47);color:#fff;position:relative;overflow:hidden}
+.art-sum::after{content:'★';position:absolute;right:16px;top:6px;font-size:4rem;color:rgba(254,221,0,.15)}
+.art-sum h3{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amarillo);margin-bottom:12px}
+.art-sum ul{list-style:none;padding:0;margin:0}
+.art-sum li{position:relative;padding:0 0 12px 30px;font-weight:700;line-height:1.5}
+.art-sum li::before{content:'✓';position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--amarillo);color:#000a47;font-size:.75rem;font-weight:900;display:grid;place-items:center}
+.quiz{margin-top:28px;border:2px solid var(--amarillo);border-radius:18px;padding:22px;background:var(--surface)}
+.quiz-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.quiz-hd h3{font-size:1.15rem;font-weight:900}
+.quiz-hd span{font-size:.8rem;font-weight:900;color:var(--muted)}
+.quiz-bar{height:6px;background:var(--sf2);border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.quiz-bar i{display:block;height:100%;background:var(--rojo);transition:.3s}
+.quiz-q{font-weight:900;font-size:1.05rem;margin-bottom:14px;line-height:1.4}
+.quiz-op{display:block;width:100%;text-align:left;background:var(--sf2);border:2px solid transparent;border-radius:12px;padding:12px 14px;margin-bottom:8px;font:inherit;font-weight:700;color:var(--fg);cursor:pointer;transition:.15s}
+.quiz-op:hover:not(:disabled){border-color:var(--azul)}
+.quiz-op.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.quiz-op.mal{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.quiz-op:disabled{cursor:default}
+.quiz-exp{background:var(--azul-cl);border-radius:12px;padding:12px 14px;margin:6px 0 12px;font-size:.92rem}
+.quiz-next{background:var(--azul);color:#fff;border:0;border-radius:999px;padding:11px 22px;font:inherit;font-weight:900;cursor:pointer}
+.quiz-fin{text-align:center;padding:10px 0}
+.quiz-fin b{display:block;font-size:2.4rem;font-weight:900;color:var(--azul);line-height:1.1}
+.qz-ed{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--sf2)}
+.qz-ed .inp{margin-bottom:6px}
+.qz-op{display:flex;align-items:center;gap:8px}
+.qz-op input[type=radio]{width:18px;height:18px;flex:none;accent-color:var(--ok)}
 .empty-mod{text-align:center;padding:48px 24px;color:var(--muted);border:2px dashed var(--line);border-radius:14px}
 .empty-mod p{font-size:.875rem;margin-top:8px}
 
@@ -598,13 +632,17 @@ function openArticle(id){
     <div class="art-wrap">
       <nav class="art-toc" id="artToc" hidden></nav>
       <div class="art-body rich">${a.contenido||'<p>Sin contenido.</p>'}</div>
-      ${imgs?`<div class="att-gal">${imgs}</div>`:''}
+      ${imgs?`<div class="att-gal${(a.adjuntos||[]).filter(esImg).length===1?' uno':''}">${imgs}</div>`:''}
+      ${resumenHTML(a)}
+      <div id="artQuiz"></div>
       <div id="pdfView"></div>
       ${atts?`<div class="art-attachments"><h4>📎 Archivos adjuntos</h4><div class="att-list">${atts}</div></div>`:''}
       ${prev||next?`<div class="art-nav">${prev?`<button onclick="openArticle('${prev.id}')"><small>← Anterior</small><span>${esc(prev.titulo)}</span></button>`:''}${next?`<button class="nx" onclick="openArticle('${next.id}')"><small>Siguiente →</small><span>${esc(next.titulo)}</span></button>`:''}</div>`:''}
     </div>`;
   window.scrollTo(0,0);
   {const ab=$('#artWrap .art-body');cargarImgs(ab,a);armarCarruseles(ab);armarPops(ab);
+   $$('#artWrap img.hub-img:not(.hub-car-track img),#artWrap .att-img').forEach(im=>im.onclick=()=>verFoto(im.src));
+   iniciarQuiz(a);
    const hs=[...ab.querySelectorAll('h2')];hs.forEach((h,i)=>h.id='sec-'+i);
    if(hs.length>=2){const t=$('#artToc');t.innerHTML='<b>En este artículo</b>'+hs.map((h,i)=>`<a href="#sec-${i}" onclick="event.preventDefault();document.getElementById('sec-${i}').scrollIntoView({behavior:'smooth'})"><i>${i+1}</i>${esc(h.textContent)}</a>`).join('');t.hidden=false;}}
   $$('.att-img').forEach(async im=>{const f=(a.adjuntos||[]).find(x=>x.id===im.dataset.att);try{im.src=await leerAdj(f);}catch(e){im.alt='No disponible';}});
@@ -647,7 +685,7 @@ function doSearch(q){
   const res=[];
   DB.articulos.filter(a=>a.estado==='publicado').forEach(a=>{
     const m=DB.modulos.find(x=>x.id===a.modId);
-    const hay=[a.titulo,a.desc,a.autor,...(a.tags||[]),String(a.contenido||'').replace(/<[^>]+>/g,' ')].join(' ').toLowerCase();
+    const hay=[a.titulo,a.desc,a.autor,...(a.tags||[]),String(a.contenido||'').replace(/<[^>]+>/g,' '),a.resumen||''].join(' ').toLowerCase();
     if(hay.includes(ql)) res.push({a,m});
   });
   $('#searchTitle').textContent=`Resultados para "${q}"`;
@@ -783,6 +821,7 @@ function modalArt(id){
   const a=id?DB.articulos.find(x=>x.id===id):null;
   _editAtts=a?(a.adjuntos||[]).map(f=>({...f})):[];
   _editImgs={};_rng=null;
+  _qz=a?JSON.parse(JSON.stringify(a.quiz||[])):[];
   const ART_EMOJIS=['📄','📝','📋','📃','⚖️','💰','📊','🌐','🎯','🏥','✉️','🌴','❤️','🔧','📚','🏆'];
   $('#modalBox').className='modal modal-lg';
   $('#modalBox').innerHTML=`
@@ -844,6 +883,13 @@ function modalArt(id){
         <div class="editor-body rich" id="editorBody" contenteditable="true">${a?.contenido||''}</div>
       </div>
     </div>
+    <div class="field"><label>⭐ Resumen o datos importantes (uno por línea, sale al final del artículo)</label>
+      <textarea class="inp" id="fa-resumen" rows="4" placeholder="Fundado el 18 de marzo de 1956&#10;Primer presidente: Claudio Salas Cordero">${esc(a?.resumen||'')}</textarea>
+    </div>
+    <div class="field"><label>🧠 Quiz del artículo (opcional) — marcá la respuesta correcta</label>
+      <div id="qzList"></div>
+      <button class="btn btn-soft btn-xs" type="button" onclick="qzAdd()">+ Agregar pregunta</button>
+    </div>
     <div class="att-editor">
       <div class="att-editor-hd">
         <span>📎 Archivos adjuntos</span>
@@ -861,7 +907,7 @@ function modalArt(id){
       <button class="btn btn-soft" onclick="closeModal()">Cancelar</button>
       <button class="btn btn-azul" onclick="saveArt('${id||''}')">💾 Guardar</button>
     </div>`;
-  renderAttList();
+  renderAttList();qzRender();
   openModal();
   if(a)cargarImgs($('#editorBody'),a);
   // Foco al editor
@@ -945,6 +991,15 @@ function renderAttList(){
 
 function delAtt(id){_editAtts=_editAtts.filter(f=>f.id!==id);renderAttList();}
 
+let _qz=[];
+function qzLeer(){$$('.qz-ed').forEach((d,i)=>{const x=_qz[i];if(!x)return;x.p=d.querySelector('.qz-p').value;x.exp=d.querySelector('.qz-exp').value;x.ops=[...d.querySelectorAll('.qz-o')].map(o=>o.value);const r=d.querySelector('input[type=radio]:checked');x.ok=r?+r.value:0;});}
+function qzRender(){const el=$('#qzList');if(!el)return;el.innerHTML=_qz.map((x,i)=>`<div class="qz-ed">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:.8rem">Pregunta ${i+1}</b><button type="button" class="att-del" onclick="qzLeer();_qz.splice(${i},1);qzRender()">✕</button></div>
+  <input class="inp qz-p" placeholder="¿Cuál es la pregunta?" value="${esc(x.p||'')}">
+  ${[0,1,2,3].map(k=>`<label class="qz-op"><input type="radio" name="qz${i}" value="${k}" ${+x.ok===k?'checked':''} title="Respuesta correcta"><input class="inp qz-o" placeholder="Opción ${k+1}${k>1?' (opcional)':''}" value="${esc((x.ops||[])[k]||'')}"></label>`).join('')}
+  <input class="inp qz-exp" placeholder="Explicación al responder (opcional)" value="${esc(x.exp||'')}">
+</div>`).join('')||'<p style="font-size:.8rem;color:var(--muted);margin-bottom:8px">Sin preguntas todavía.</p>';}
+function qzAdd(){qzLeer();_qz.push({p:'',ops:['','','',''],ok:0,exp:''});qzRender();}
 function extraerImgs(id){
   const prev=id?(DB.articulos.find(x=>x.id===id)?.imgs||[]):[];
   const box=$('#editorBody').cloneNode(true),imgs=[];
@@ -970,6 +1025,8 @@ function saveArt(id){
     autor:$('#fa-autor').value.trim(),
     tags:$('#fa-tags').value.split(',').map(x=>x.trim()).filter(Boolean),
     ...extraerImgs(id),
+    resumen:$('#fa-resumen').value.trim(),
+    quiz:(qzLeer(),_qz.filter(x=>x.p.trim()&&x.ops.filter(o=>o.trim()).length>=2)),
     adjuntos:_editAtts,
   };
   if(id){Object.assign(DB.articulos.find(x=>x.id===id),data);}
@@ -992,7 +1049,24 @@ function armarPops(cont){
     b.onclick=abrir;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrir();}};
   });
 }
-function cerrarPop(){$('#hubPop').hidden=true;document.body.style.overflow='';}
+function cerrarPop(){$('#hubPop').hidden=true;$('#hubPop .hub-popbox').classList.remove('foto');document.body.style.overflow='';}
+function verFoto(src){if(!src)return;const c=$('#hubPopCont');c.innerHTML='';const i=new Image();i.src=src;c.appendChild(i);$('#hubPop .hub-popbox').classList.add('foto');$('#hubPop').hidden=false;document.body.style.overflow='hidden';}
+function resumenHTML(a){const l=String(a.resumen||'').split('\n').map(x=>x.trim()).filter(Boolean);return l.length?`<section class="art-sum"><h3>En resumen</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:'';}
+let QZ=null;
+function iniciarQuiz(a){const q=(a.quiz||[]).filter(x=>x.p&&(x.ops||[]).filter(Boolean).length>=2);const el=$('#artQuiz');if(!el)return;if(!q.length){el.innerHTML='';return;}QZ={q,i:0,pts:0,id:a.id};pintarQuiz(true);}
+function pintarQuiz(inicio){
+  const el=$('#artQuiz'),{q,i,pts}=QZ;
+  if(inicio){el.innerHTML=`<section class="quiz"><div class="quiz-hd"><h3>🧠 Poné a prueba lo que aprendiste</h3><span>${q.length} pregunta${q.length>1?'s':''}</span></div><p style="color:var(--muted);margin:6px 0 16px">Un quiz rápido sobre este artículo.</p><button class="quiz-next" onclick="QZ.i=0;QZ.pts=0;pintarQuiz()">Empezar quiz</button></section>`;return;}
+  if(i>=q.length){const pc=Math.round(pts/q.length*100);el.innerHTML=`<section class="quiz"><div class="quiz-fin"><div style="font-size:2.4rem">${pc===100?'🏆':pc>=60?'🎉':'💪'}</div><b>${pts} de ${q.length}</b><p style="margin:8px 0 16px">${pc===100?'¡Perfecto! Dominás este tema.':pc>=60?'¡Muy bien! Vas por buen camino.':'Repasá el artículo y volvé a intentarlo.'}</p><button class="quiz-next" onclick="QZ.i=0;QZ.pts=0;pintarQuiz()">Repetir quiz</button></div></section>`;return;}
+  const x=q[i],ops=x.ops.map((o,k)=>({o,k})).filter(z=>z.o);
+  el.innerHTML=`<section class="quiz"><div class="quiz-hd"><h3>🧠 Quiz</h3><span>Pregunta ${i+1} de ${q.length}</span></div><div class="quiz-bar"><i style="width:${i/q.length*100}%"></i></div>
+    <div class="quiz-q">${esc(x.p)}</div>${ops.map(z=>`<button class="quiz-op" data-k="${z.k}" onclick="responder(${z.k})">${esc(z.o)}</button>`).join('')}<div id="quizFb"></div></section>`;
+}
+function responder(k){
+  const x=QZ.q[QZ.i],bien=k===+x.ok;if(bien)QZ.pts++;
+  $$('.quiz-op').forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(kk===+x.ok)b.classList.add('ok');else if(kk===k)b.classList.add('mal');});
+  $('#quizFb').innerHTML=`<div class="quiz-exp"><b>${bien?'✅ ¡Correcto!':'❌ No era esa.'}</b>${x.exp?' '+esc(x.exp):''}</div><button class="quiz-next" onclick="QZ.i++;pintarQuiz()">${QZ.i+1<QZ.q.length?'Siguiente →':'Ver resultado'}</button>`;
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hubPop').hidden)cerrarPop();});
 addEventListener('scroll',()=>{const pr=$('#artProg');if(currentView!=='vArticle'){pr.hidden=true;return;}
   const h=document.documentElement,max=h.scrollHeight-h.clientHeight;pr.hidden=false;pr.firstElementChild.style.width=(max>0?Math.min(100,h.scrollTop/max*100):0)+'%';},{passive:true});
