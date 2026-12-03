@@ -193,15 +193,31 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:1rem;l
 .empty-mod p{font-size:.875rem;margin-top:8px}
 
 /* ARTÍCULOS LISTA */
-.arts-list{display:flex;flex-direction:column;gap:8px}
-.art-card{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px;
-  cursor:pointer;transition:.15s;display:flex;align-items:flex-start;gap:12px}
-.art-card:hover{border-color:var(--azul);box-shadow:var(--sh)}
-.art-card-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;font-size:1.1rem}
-.art-card-body{flex:1;min-width:0}
-.art-card-t{font-weight:900;font-size:.9375rem;margin-bottom:3px}
-.art-card-d{font-size:.8125rem;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.art-card-meta{font-size:.75rem;color:var(--muted);margin-top:5px;display:flex;gap:10px;flex-wrap:wrap}
+.arts-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.art-card{--mc:#001489;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:20px;cursor:pointer;transition:.2s;display:flex;flex-direction:column;position:relative;overflow:hidden;min-width:0}
+.art-card::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--mc),var(--amarillo))}
+.art-card:hover,.art-card:focus-visible{transform:translateY(-4px);box-shadow:0 18px 36px -18px rgba(0,10,71,.45);border-color:var(--mc);outline:none}
+.art-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.art-card-ico{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:2.1rem;background:var(--azul-cl);flex:none;line-height:1}
+.art-card-ico .ico-img{width:46px;height:46px}
+.art-card-n{font-size:1.6rem;font-weight:900;color:var(--line);line-height:1}
+.art-card-t{font-weight:900;font-size:1.12rem;line-height:1.3;margin-bottom:6px}
+.art-card-d{font-size:.9rem;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:12px}
+.art-card-meta{font-size:.78rem;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-top:auto}
+.art-card-go{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-weight:900;font-size:.85rem;color:var(--rojo)}
+.ico-img{width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle;display:inline-block}
+.mod-ico .ico-img{width:30px;height:30px}
+.adm-ico{font-size:1.3rem}.adm-ico .ico-img{width:26px;height:26px}
+.ico-pick{display:flex;gap:12px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.ico-cur{width:58px;height:58px;border-radius:14px;background:var(--azul-cl);display:grid;place-items:center;font-size:2rem;flex:none;border:2px solid var(--azul)}
+.ico-cur .ico-img{width:42px;height:42px}
+.ico-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
+.ico-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px;max-height:190px;overflow-y:auto;padding:8px;background:var(--sf2);border-radius:10px}
+.ico-g{grid-column:1/-1;font-size:.68rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
+.ico-o{height:40px;border:2px solid transparent;border-radius:8px;background:var(--surface);font-size:1.35rem;cursor:pointer;display:grid;place-items:center;padding:0}
+.ico-o .ico-img{width:28px;height:28px}
+.ico-o:hover{border-color:var(--line)}.ico-o.sel{border-color:var(--azul);background:var(--azul-cl)}
+@media(max-width:640px){.arts-list{grid-template-columns:1fr}}
 .draft-pill{background:var(--warn-bg);color:var(--warn);border-radius:4px;padding:1px 7px;font-size:.7rem;font-weight:900}
 
 /* BÚSQUEDA */
@@ -635,7 +651,7 @@ function renderMods(){
   grid.innerHTML=DB.modulos.map(m=>{
     const cnt=DB.articulos.filter(a=>a.modId===m.id&&a.estado==='publicado').length;
     return `<div class="mod" onclick="openMod('${m.id}')">
-      <div class="mod-ico">${m.ico}</div>
+      <div class="mod-ico">${icoHTML(m.ico,'📋')}</div>
       <div class="mod-t">${esc(m.nombre)}</div>
       <div class="mod-d">${esc(m.desc)}</div>
       <div class="mod-cnt">${cnt} artículo${cnt!==1?'s':''}</div>
@@ -649,14 +665,13 @@ function openMod(id){
   if(!m)return;
   const arts=DB.articulos.filter(a=>a.modId===id&&a.estado==='publicado');
   $('#artsSectionTitle').textContent=m.nombre;
-  $('#artsList').innerHTML=arts.length?arts.map(a=>`
-    <div class="art-card" onclick="openArticle('${a.id}')">
-      <div class="art-card-ico" style="background:${m.colorBg};color:${m.color}">${a.ico||'📄'}</div>
-      <div class="art-card-body">
-        <div class="art-card-t">${esc(a.titulo)}</div>
-        <div class="art-card-d">${esc(a.desc||'')}</div>
-        <div class="art-card-meta"><span>📅 ${esc(a.fecha||'—')}</span><span>✍️ ${esc(a.autor||'—')}</span></div>
-      </div>
+  $('#artsList').innerHTML=arts.length?arts.map((a,i)=>`
+    <div class="art-card" style="--mc:${m.color||'#001489'}" onclick="openArticle('${a.id}')" tabindex="0" onkeydown="if(event.key==='Enter')openArticle('${a.id}')">
+      <div class="art-card-top"><div class="art-card-ico">${icoHTML(a.ico)}</div><span class="art-card-n">${String(i+1).padStart(2,'0')}</span></div>
+      <div class="art-card-t">${esc(a.titulo)}</div>
+      <div class="art-card-d">${esc(a.desc||'')}</div>
+      <div class="art-card-meta">${a.fecha?`<span>📅 ${esc(a.fecha)}</span>`:''}${a.autor?`<span>✍️ ${esc(a.autor)}</span>`:''}</div>
+      <div class="art-card-go">Leer artículo →</div>
     </div>`).join(''):`<div class="empty-mod"><span style="font-size:2rem">📝</span><p>Este módulo aún no tiene artículos publicados.</p></div>`;
   $('#artsSection').style.display='';
   $('#artsSection').scrollIntoView({behavior:'smooth',block:'start'});
@@ -682,7 +697,7 @@ function openArticle(id){
   $('#artWrap').innerHTML=`
     <header class="art-hero" style="--mc:${m?m.color:'#001489'}">
       <button class="art-back" onclick="goBack()">← ${m?esc(m.nombre):'Volver'}</button>
-      <div class="art-kicker">${m?m.ico+' '+esc(m.nombre):'The Hub'}</div>
+      <div class="art-kicker">${m?esc(m.nombre):'The Hub'}</div>
       <h1 class="art-title">${esc(a.titulo)}</h1>
       ${a.desc?`<p class="art-lead">${esc(a.desc)}</p>`:''}
       <div class="art-meta-row">
@@ -793,7 +808,7 @@ function renderAdmModulos(){
       const cnt=DB.articulos.filter(a=>a.modId===m.id).length;
       return `<tr>
         <td style="white-space:nowrap"><button class="ord" title="Subir" ${i===0?'disabled':''} onclick="moverMod('${m.id}',-1)">↑</button><button class="ord" title="Bajar" ${i===DB.modulos.length-1?'disabled':''} onclick="moverMod('${m.id}',1)">↓</button></td>
-        <td style="font-size:1.3rem">${m.ico}</td>
+        <td class="adm-ico">${icoHTML(m.ico,'📋')}</td>
         <td style="font-weight:700">${esc(m.nombre)}</td>
         <td style="color:var(--muted);font-size:.8125rem">${esc(m.desc)}</td>
         <td>${cnt}</td>
@@ -806,7 +821,26 @@ function renderAdmModulos(){
     </tbody></table>`;
 }
 
-const EMOJIS=['🏠','📋','📢','👥','⭐','🗂️','❤️','🏆','📚','🔧','💰','📊','🌐','🎯','🏥','✉️','🌴','⚖️','🏷️','🤝'];
+const ICO_CR='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M94.0%2C51.4L93.9%2C51.9L93.4%2C52.5L92.8%2C53.0L91.9%2C53.3L89.8%2C52.2L87.7%2C51.0L86.7%2C51.6L86.2%2C53.2L85.5%2C54.0L84.5%2C54.3L84.1%2C54.8L84.1%2C60.2L84.1%2C65.2L85.7%2C65.3L88.2%2C67.1L89.4%2C68.1L89.7%2C69.0L89.4%2C69.5L87.5%2C70.6L85.7%2C72.0L84.7%2C73.8L86.3%2C76.5L86.7%2C78.4L86.6%2C80.4L86.2%2C81.4L82.6%2C83.7L81.9%2C84.5L82.0%2C85.1L83.9%2C86.6L84.8%2C88.2L85.7%2C90.0L85.8%2C91.6L84.0%2C88.6L81.5%2C85.8L79.3%2C84.1L79.1%2C80.0L78.3%2C77.8L75.1%2C75.8L72.2%2C74.4L70.2%2C74.6L71.5%2C77.0L74.7%2C80.0L75.0%2C81.1L74.9%2C82.7L72.7%2C82.4L70.7%2C81.8L68.2%2C81.6L66.6%2C80.7L63.2%2C77.1L65.7%2C74.0L66.4%2C72.1L66.3%2C67.9L65.8%2C65.9L63.1%2C62.8L59.0%2C59.5L53.2%2C56.7L50.4%2C54.5L43.5%2C52.8L41.0%2C51.7L38.9%2C49.6L38.6%2C48.1L39.3%2C45.7L37.4%2C42.8L29.3%2C37.0L24.8%2C34.9L23.7%2C33.7L23.1%2C33.3L23.7%2C37.3L25.7%2C39.7L30.9%2C41.9L32.3%2C43.2L32.9%2C44.9L29.9%2C48.1L28.4%2C49.0L27.9%2C50.7L26.9%2C51.3L25.9%2C50.3L21.6%2C45.2L13.5%2C42.7L12.0%2C41.2L8.9%2C36.6L7.6%2C32.3L8.1%2C29.5L11.4%2C25.1L12.4%2C23.2L12.3%2C22.0L12.3%2C20.3L11.1%2C19.1L8.0%2C17.4L6.0%2C16.2L6.6%2C15.5L10.2%2C13.8L10.4%2C12.3L10.4%2C11.8L10.9%2C11.7L11.4%2C11.3L11.8%2C10.9L12.7%2C9.4L13.6%2C8.5L14.5%2C8.4L15.8%2C9.0L20.2%2C10.6L25.2%2C12.4L32.3%2C14.9L35.3%2C13.3L37.8%2C12.1L39.5%2C12.2L43.4%2C13.7L45.7%2C14.1L47.1%2C14.0L49.5%2C16.1L50.8%2C17.7L51.1%2C18.7L51.8%2C19.3L53.7%2C19.4L58.4%2C20.5L61.2%2C20.3L63.8%2C19.1L65.2%2C17.8L65.7%2C15.7L66.3%2C16.7L67.1%2C18.4L67.4%2C20.5L70.8%2C27.7L73.4%2C31.7L79.3%2C39.0L81.8%2C40.4L86.0%2C46.2L87.6%2C47.2L88.4%2C48.9L92.8%2C50.4L94.0%2C51.4Z%22%20fill%3D%22%23da291c%22%20stroke%3D%22%23001489%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2253.9%22%20cy%3D%2242.0%22%20r%3D%224%22%20fill%3D%22%23fedd00%22%20stroke%3D%22%23001489%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E';
+const ICO_GRUPOS={
+  'Club':['🏠','👥','🤝','⭐','🏆','🎖️','🏅','👑','🎗️','❤️','💙','💛','🙌','👏','🫶','🧑‍🤝‍🧑','👨‍👩‍👧','🧒','👶','🎓'],
+  'Mundo y lugares':['ico:cr','🌎','🌍','🌏','🌐','🗺️','📍','🧭','✈️','🏛️','🏙️','🏟️','🏝️','🌋','⛰️','🏖️','🚩','🏁','🇨🇷','🇺🇸'],
+  'Historia y tiempo':['📜','⏳','⌛','🕰️','📅','🗓️','📆','🏺','📖','📚','🔖','🗞️','📰','🎞️','📷','🖼️','🎬','🎙️','📻','🔭'],
+  'Documentos':['📄','📝','📋','📃','📑','🗂️','📁','📂','🗃️','📌','📎','✏️','🖊️','✉️','📨','📬','📢','📣','💬','🗨️'],
+  'Dinero y gestión':['💰','💵','💳','🏦','📊','📈','📉','🧾','⚖️','🔐','🔑','🛡️','⚙️','🔧','🛠️','💼','🗳️','✅','📦','🏷️'],
+  'Servicio y eventos':['🎯','🎉','🎊','🎁','🍽️','☕','🎶','⚽','🏃','🚴','🌱','🌳','🌴','🌞','💡','🔥','🚀','🏥','🩺','🧸']};
+function icoHTML(v,fb){v=v||fb||'📄';if(v==='ico:cr')v=ICO_CR;return /^data:image\//.test(v)?`<img class="ico-img" src="${v}" alt="">`:esc(v);}
+function icoTxt(v){return !v?'':(v==='ico:cr'||/^data:/.test(v))?'🗺️':v;}
+function icoPicker(id,val){
+  val=val||'📄';
+  return `<div class="ico-pick"><div class="ico-cur" id="${id}-prev">${icoHTML(val)}</div>
+    <div class="ico-tools"><input class="inp" placeholder="o escribí/pegá cualquier emoji" oninput="if(this.value.trim())setIco('${id}',this.value.trim())" style="max-width:220px">
+    <label class="btn btn-soft btn-xs" style="cursor:pointer">⬆ Subir imagen<input type="file" accept="image/*" hidden onchange="subirIco(this,'${id}')"></label></div></div>
+    <div class="ico-grid">${Object.entries(ICO_GRUPOS).map(([g,l])=>`<div class="ico-g">${g}</div>`+l.map(e=>`<button type="button" class="ico-o${e===val?' sel':''}" data-v="${esc(e)}" onclick="setIco('${id}',this.dataset.v,this)">${icoHTML(e)}</button>`).join('')).join('')}</div>
+    <input type="hidden" id="${id}" value="${esc(val)}">`;
+}
+function setIco(id,v,btn){$('#'+id).value=v;$('#'+id+'-prev').innerHTML=icoHTML(v);$$('.ico-o').forEach(b=>b.classList.toggle('sel',b===btn));}
+function subirIco(inp,id){const f=inp.files[0];inp.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=128,k=Math.min(S/im.width,S/im.height);c.width=S;c.height=S;c.getContext('2d').drawImage(im,(S-im.width*k)/2,(S-im.height*k)/2,im.width*k,im.height*k);setIco(id,c.toDataURL('image/png'));};im.src=r.result;};r.readAsDataURL(f);}
 const COLS=['#001489','#da291c','#0d7a3c','#8f5600','#5a6080','#8b1fa8','#c05c00','#005a8e'];
 
 function modalMod(id){
@@ -816,8 +850,7 @@ function modalMod(id){
     <div class="field"><label>Nombre</label><input class="inp" id="fm-nom" value="${esc(m?.nombre||'')}"></div>
     <div class="field"><label>Descripción</label><input class="inp" id="fm-desc" value="${esc(m?.desc||'')}"></div>
     <div class="field"><label>Ícono</label>
-      <div class="color-row">${EMOJIS.map(e=>`<div class="color-opt${m?.ico===e?' sel':''}" onclick="selOpt(this,'fm-ico','${e}')" style="font-size:1.3rem;background:var(--sf2)">${e}</div>`).join('')}</div>
-      <input type="hidden" id="fm-ico" value="${m?.ico||'📋'}">
+      ${icoPicker('fm-ico',m?.ico||'📋')}
     </div>
     <div class="field"><label>Color</label>
       <div class="color-row">${COLS.map(c=>`<div class="color-opt${m?.color===c?' sel':''}" onclick="selOpt(this,'fm-col','${c}')" style="background:${c}"></div>`).join('')}</div>
@@ -866,7 +899,7 @@ function renderAdmArticulos(){
       const m=DB.modulos.find(x=>x.id===a.modId),hm=DB.articulos.filter(x=>x.modId===a.modId),k=hm.indexOf(a);
       return `<tr>
         <td style="white-space:nowrap"><button class="ord" title="Subir" ${k===0?'disabled':''} onclick="moverArt('${a.id}',-1)">↑</button><button class="ord" title="Bajar" ${k===hm.length-1?'disabled':''} onclick="moverArt('${a.id}',1)">↓</button></td>
-        <td style="font-weight:700">${a.ico||'📄'} ${esc(a.titulo)}</td>
+        <td style="font-weight:700"><span class="adm-ico">${icoHTML(a.ico)}</span> ${esc(a.titulo)}</td>
         <td style="font-size:.8125rem;color:var(--muted)">${esc(m?.nombre||'—')}</td>
         <td style="font-size:.8125rem;color:var(--muted)">${esc(a.fecha||'—')}</td>
         <td>${a.estado==='publicado'?'<span style="color:var(--ok);font-weight:900;font-size:.78rem">● Publicado</span>':'<span class="draft-pill">Borrador</span>'}</td>
@@ -887,14 +920,13 @@ function modalArt(id){
   _editAtts=a?(a.adjuntos||[]).map(f=>({...f})):[];
   _editImgs={};_rng=null;
   _qz=a?JSON.parse(JSON.stringify(a.quiz||[])):[];
-  const ART_EMOJIS=['📄','📝','📋','📃','⚖️','💰','📊','🌐','🎯','🏥','✉️','🌴','❤️','🔧','📚','🏆'];
   $('#modalBox').className='modal modal-lg';
   $('#modalBox').innerHTML=`
     <h3>${a?'Editar artículo':'Nuevo artículo'}</h3>
     <div class="row2">
       <div class="field"><label>Módulo</label>
         <select class="inp" id="fa-mod">
-          ${DB.modulos.map(m=>`<option value="${m.id}" ${a?.modId===m.id?'selected':''}>${m.ico} ${esc(m.nombre)}</option>`).join('')}
+          ${DB.modulos.map(m=>`<option value="${m.id}" ${a?.modId===m.id?'selected':''}>${icoTxt(m.ico)} ${esc(m.nombre)}</option>`).join('')}
         </select>
       </div>
       <div class="field"><label>Estado</label>
@@ -905,8 +937,7 @@ function modalArt(id){
       </div>
     </div>
     <div class="field"><label>Ícono</label>
-      <div class="color-row">${ART_EMOJIS.map(e=>`<div class="color-opt${a?.ico===e||(!a&&e==='📄')?' sel':''}" onclick="selOpt(this,'fa-ico','${e}')" style="font-size:1.1rem;background:var(--sf2)">${e}</div>`).join('')}</div>
-      <input type="hidden" id="fa-ico" value="${a?.ico||'📄'}">
+      ${icoPicker('fa-ico',a?.ico||'📄')}
     </div>
     <div class="field"><label>Título</label><input class="inp" id="fa-titulo" value="${esc(a?.titulo||'')}"></div>
     <div class="field"><label>Descripción corta</label><input class="inp" id="fa-desc" value="${esc(a?.desc||'')}"></div>
