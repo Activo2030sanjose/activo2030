@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La Intranet — Club Activo 20-30</title>
+<script src="../lib/acceso.js?v=1"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
 <style>
 [hidden]{display:none!important}
@@ -171,7 +172,7 @@ select.inp{cursor:pointer}
 <!-- TOPBAR -->
 <nav class="topbar">
   <div class="topbar-inner">
-    <div class="top-logo" onclick="goHome()">
+    <div class="top-logo" onclick="location.href=window.PORTAL_INICIO" title="Volver al portal">
       <img src="../img/logo-blanco.png" alt="Club Activo 20-30">
       <div class="top-logo-t">La Intranet <span style="color:var(--amarillo)"></span>
         <small>Club Activo 20-30 · San José</small>
