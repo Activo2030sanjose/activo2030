@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>The Hub 2030</title>
-<script src="../lib/acceso.js?v=1"></script>
+<script src="../lib/acceso.js?v=2"></script>
+<script src="../lib/almacen.js?v=c12"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
 <style>
 :root{
@@ -95,6 +96,8 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:1rem;l
 .mod-t{font-weight:900;font-size:1rem;margin-bottom:6px;color:#fff}
 .mod-d{font-size:.875rem;color:#c8ccee;line-height:1.5}
 .mod-cnt{font-size:.8rem;color:#c8ccee;margin-top:10px;font-weight:700}
+.att-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:18px 0}
+.att-img{width:100%;border-radius:10px;border:1.5px solid var(--line);background:var(--sf2);min-height:120px;object-fit:cover}
 .empty-mod{text-align:center;padding:48px 24px;color:var(--muted);border:2px dashed var(--line);border-radius:14px}
 .empty-mod p{font-size:.875rem;margin-top:8px}
 
@@ -263,7 +266,7 @@ select.inp{cursor:pointer}
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
         </svg>
       </button>
-      <button class="top-btn" id="btnAdmin" title="Administrar" onclick="toggleAdmin()">
+      <button class="top-btn" id="btnAdmin" hidden title="Administrar" onclick="toggleAdmin()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 1 0 4.93 19.07 10 10 0 0 0 19.07 4.93z"/>
         </svg>
@@ -351,31 +354,89 @@ function toast(msg,ms=2600){
   setTimeout(()=>b.classList.remove('show'),ms);
 }
 
-// ========== DB ==========
-const LS_KEY='hub2030_v2';
-let DB;
+// ========== DATOS (almacenamiento cifrado compartido) ==========
+// hub/llave.json      : llave del Hub, envuelta para cada usuario (con su llave personal) y para admins (llave maestra)
+// hub/publicado.json  : módulos + artículos publicados (cifrado con la llave del Hub) → lo ven socios y colaboradores
+// hub/borradores.json : artículos en borrador (cifrado con la llave maestra) → solo admins
+// hub/adj/<id>.json   : cada adjunto, cifrado con su propia llave (guardada en el artículo)
+const A=window.Almacen, S=window.PORTAL_S||{};
+const ES_ADMIN=!!S.maestra&&(S.rol==='superadmin'||S.rol==='tesorero');
+const LS_KEY='hub2030_v2', MAX_ADJ=8*1048576;
 const SEED_MOD_NOMBRE='Introducción al Club Activo 2030';
-function loadDB(){
-  try{ DB=JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){}
-  if(!DB||!DB.modulos){
-    DB={
-      modulos:[
-        {id:'mod-intro-2030',nombre:SEED_MOD_NOMBRE,ico:'🏠',color:'#001489',colorBg:'#e8eaf8',desc:'Todo lo que necesitás saber sobre el Club: historia, estructura, valores y primeros pasos.'}
-      ],
-      articulos:[]
-    };
-    saveDB();
-  } else {
-    // Migración: asegurar que el módulo de introducción siempre exista
-    const tieneIntro = DB.modulos.some(m=>m.id==='mod-intro-2030'||m.nombre===SEED_MOD_NOMBRE);
-    if(!tieneIntro){
-      DB.modulos.unshift({id:'mod-intro-2030',nombre:SEED_MOD_NOMBRE,ico:'🏠',color:'#001489',colorBg:'#e8eaf8',desc:'Todo lo que necesitás saber sobre el Club: historia, estructura, valores y primeros pasos.'});
-      saveDB();
-    }
+const SEED_MOD={id:'mod-intro-2030',nombre:SEED_MOD_NOMBRE,ico:'🏠',color:'#001489',colorBg:'#e8eaf8',desc:'Todo lo que necesitás saber sobre el Club: historia, estructura, valores y primeros pasos.'};
+let DB={modulos:[],articulos:[]}, HUBK=null, LL=null, CTX=null, ADJ_GUARDADOS=new Set();
+const RAW='https://raw.githubusercontent.com/'+A.REPO+'/datos/';
+async function leerHub(ruta){
+  try{return await A.leer(ruta);}catch(e){
+    const r=await fetch(RAW+ruta+'?t='+Date.now(),{cache:'no-store'});
+    if(r.status===404)return null; if(!r.ok)throw e; return r.json();
   }
 }
-function saveDB(){
-  try{localStorage.setItem(LS_KEY,JSON.stringify(DB));return true;}catch(e){toast('⚠️ Error al guardar');return false;}
+function adjIds(){const x=new Set();DB.articulos.forEach(a=>(a.adjuntos||[]).forEach(f=>{if(!f.data)x.add(f.id);}));return x;}
+function asegurarIntro(){
+  if(!DB.modulos.some(m=>m.id==='mod-intro-2030'||m.nombre===SEED_MOD_NOMBRE)) DB.modulos.unshift({...SEED_MOD});
+}
+async function cargarHub(){
+  LL=await leerHub('hub/llave.json');
+  if(ES_ADMIN){
+    if(LL&&LL.admin) HUBK=(await A.descifrar(S.maestra,LL.admin)).k;
+    const pub=HUBK?await leerHub('hub/publicado.json'):null, bor=await leerHub('hub/borradores.json');
+    const P=pub?await A.descifrar(HUBK,pub):null, B=bor?await A.descifrar(S.maestra,bor):null;
+    if(P||B){ DB={modulos:(P&&P.modulos)||[],articulos:[...((P&&P.articulos)||[]),...((B&&B.articulos)||[])]}; }
+    else { let L=null; try{L=JSON.parse(localStorage.getItem(LS_KEY));}catch(e){} DB=L&&L.modulos?{modulos:L.modulos,articulos:L.articulos||[]}:{modulos:[],articulos:[]}; }
+    asegurarIntro(); ADJ_GUARDADOS=adjIds();
+    if(P||B) sincronizarAccesos().catch(()=>{});
+  } else {
+    const e=LL&&LL.u&&S.firma&&LL.u[await A.sha(S.firma)];
+    if(!e){ DB={modulos:[],articulos:[]}; return 'sin-acceso'; }
+    HUBK=(await A.descifrar(S.firma,e)).k;
+    const pub=await leerHub('hub/publicado.json');
+    DB=pub?await A.descifrar(HUBK,pub):{modulos:[],articulos:[]};
+    DB.articulos=(DB.articulos||[]).filter(a=>a.estado==='publicado');
+  }
+}
+async function ctxAdmin(){
+  if(CTX)return CTX;
+  const D=await A.descifrar(S.maestra,await A.leer('datos.json'));
+  if(!D.config||!D.config.token) throw new Error('Falta el token de GitHub en Tesorería → Configuración');
+  A.ponerToken(D.config.token);
+  let R=null; if(S.rh){try{const p=await A.leer('rh/datos.json');if(p)R=await A.descifrar(S.rh,p);}catch(e){}}
+  CTX={firmas:[...Object.values(D.llavesUsuario||{}),...Object.values((R&&R.llavesUsuario)||{})]};
+  return CTX;
+}
+async function archivoLlaves(){
+  const {firmas}=await ctxAdmin();
+  if(!HUBK) HUBK=await A.nuevaLlave();
+  const u=Object.assign({},(LL&&LL.u)||{}); let nuevos=0;
+  for(const f of firmas){ if(!f)continue; const h=await A.sha(f); if(!u[h]){u[h]=await A.cifrar(f,{k:HUBK});nuevos++;} }
+  return {llave:{admin:(LL&&LL.admin&&LL.u)?LL.admin:await A.cifrar(S.maestra,{k:HUBK}),u},nuevos};
+}
+// Da acceso a usuarios nuevos del portal cada vez que un admin entra al Hub
+async function sincronizarAccesos(){
+  const {llave,nuevos}=await archivoLlaves();
+  if(nuevos){ await A.guardar({'hub/llave.json':llave},'The Hub: acceso de usuarios nuevos'); LL=llave; }
+}
+async function guardarHub(msg){
+  toast('Guardando…',60000);
+  try{
+    const {llave}=await archivoLlaves(), arch={'hub/llave.json':llave};
+    for(const a of DB.articulos) for(const f of (a.adjuntos||[])) if(f.data){
+      f.k=await A.nuevaLlave(); arch['hub/adj/'+f.id+'.json']=await A.cifrar(f.k,{data:f.data}); delete f.data;
+    }
+    const ahora=adjIds(); ADJ_GUARDADOS.forEach(id=>{ if(!ahora.has(id)) arch['hub/adj/'+id+'.json']=null; });
+    arch['hub/publicado.json']=await A.cifrar(HUBK,{modulos:DB.modulos,articulos:DB.articulos.filter(a=>a.estado==='publicado'),t:Date.now()});
+    arch['hub/borradores.json']=await A.cifrar(S.maestra,{articulos:DB.articulos.filter(a=>a.estado!=='publicado')});
+    await A.guardar(arch,'The Hub: '+msg);
+    LL=llave; ADJ_GUARDADOS=ahora; try{localStorage.removeItem(LS_KEY);}catch(e){}
+    toast('✅ Guardado y publicado'); return true;
+  }catch(e){ toast('⚠️ No se pudo guardar: '+(e.message||e),6000); return false; }
+}
+const ADJ_CACHE={};
+async function leerAdj(f){
+  if(f.data)return f.data; if(ADJ_CACHE[f.id])return ADJ_CACHE[f.id];
+  const r=await fetch(RAW+'hub/adj/'+f.id+'.json',{cache:'no-store'});
+  if(!r.ok)throw new Error('No disponible');
+  return ADJ_CACHE[f.id]=(await A.descifrar(f.k,await r.json())).data;
 }
 
 // ========== VISTAS ==========
@@ -383,7 +444,7 @@ let currentView='home', currentMod=null, currentArt=null;
 const VIEWS=['vHome','vSearch','vArticle','vAdmin'];
 function showView(id){
   VIEWS.forEach(v=>{const el=document.getElementById(v);if(el)el.style.display='none';});
-  const el=document.getElementById(id);if(el)el.style.display='';
+  const el=document.getElementById(id);if(el)el.style.display='block';
   $('#btnAdmin').classList.toggle('on',id==='vAdmin');
   currentView=id;
 }
@@ -392,7 +453,7 @@ function goHome(){currentMod=null;showView('vHome');renderMods();hideArts();}
 function hideArts(){$('#artsSection').style.display='none';}
 function backToMods(){currentMod=null;hideArts();}
 function toggleAdmin(){currentView==='vAdmin'?goHome():goAdmin();}
-function goAdmin(tab){showView('vAdmin');renderAdmStats();admTab(tab||'modulos',$$('.adm-tab')[tab==='articulos'?1:0]);}
+function goAdmin(tab){if(!ES_ADMIN)return goHome();showView('vAdmin');renderAdmStats();admTab(tab||'modulos',$$('.adm-tab')[tab==='articulos'?1:0]);}
 
 // ========== HOME ==========
 function renderMods(){
@@ -435,7 +496,9 @@ function openArticle(id){
   const m=DB.modulos.find(x=>x.id===a.modId);
   currentArt=id;
   showView('vArticle');
-  const atts=(a.adjuntos||[]).map(f=>`
+  const esImg=f=>/^image\//.test(f.type||'')||/\.(jpe?g|png|gif|webp)$/i.test(f.nombre);
+  const imgs=(a.adjuntos||[]).filter(esImg).map(f=>`<img class="att-img" data-art="${a.id}" data-att="${f.id}" alt="${esc(f.nombre)}">`).join('');
+  const atts=(a.adjuntos||[]).filter(f=>!esImg(f)).map(f=>`
     <div class="att-item" onclick="downloadAtt('${a.id}','${f.id}')">
       <span class="att-ico">${fileIco(f.nombre)}</span>
       <span class="att-name">${esc(f.nombre)}</span>
@@ -454,7 +517,10 @@ function openArticle(id){
       ${(a.tags||[]).map(t=>`<span class="art-tag">${esc(t)}</span>`).join('')}
     </div>
     <div class="art-body">${a.contenido||'<p>Sin contenido.</p>'}</div>
+    ${imgs?`<div class="att-gal">${imgs}</div>`:''}
+    <div id="pdfView"></div>
     ${atts?`<div class="art-attachments"><h4>📎 Archivos adjuntos</h4><div class="att-list">${atts}</div></div>`:''}`;
+  $$('.att-img').forEach(async im=>{const f=(a.adjuntos||[]).find(x=>x.id===im.dataset.att);try{im.src=await leerAdj(f);}catch(e){im.alt='No disponible';}});
 }
 
 function goBack(){
@@ -469,12 +535,19 @@ function fileIco(nombre){
   return map[ext]||'📄';
 }
 
-function downloadAtt(artId,attId){
+async function downloadAtt(artId,attId){
   const a=DB.articulos.find(x=>x.id===artId);
   const f=(a?.adjuntos||[]).find(x=>x.id===attId);
-  if(!f||!f.data)return toast('Archivo no disponible');
-  const link=document.createElement('a');
-  link.href=f.data;link.download=f.nombre;link.click();
+  if(!f)return toast('Archivo no disponible');
+  toast('Abriendo…');
+  try{
+    const data=await leerAdj(f);
+    if(/\.pdf$/i.test(f.nombre)&&matchMedia('(min-width:700px)').matches){
+      $('#pdfView').innerHTML=`<iframe src="${data}" style="width:100%;height:75vh;border:1.5px solid var(--line);border-radius:12px;margin:16px 0"></iframe>`;
+      $('#pdfView').scrollIntoView({behavior:'smooth'});
+    }
+    const l=document.createElement('a');l.href=data;l.download=f.nombre;if(!/\.pdf$/i.test(f.nombre)||!matchMedia('(min-width:700px)').matches)l.click();
+  }catch(e){toast('Archivo no disponible');}
 }
 
 // ========== BÚSQUEDA ==========
@@ -573,14 +646,14 @@ function selOpt(el,inp,v){
   el.classList.add('sel');$('#'+inp).value=v;
 }
 
-function saveMod(id){
+async function saveMod(id){
   const nom=$('#fm-nom').value.trim();
   if(!nom)return toast('Falta el nombre');
   const color=$('#fm-col').value,ico=$('#fm-ico').value;
   const colorBg=hexSoft(color);
   if(id){Object.assign(DB.modulos.find(x=>x.id===id),{nombre:nom,desc:$('#fm-desc').value.trim(),color,ico,colorBg});}
   else{DB.modulos.push({id:uid(),nombre:nom,desc:$('#fm-desc').value.trim(),color,ico,colorBg});}
-  saveDB();closeModal();renderAdmModulos();renderAdmStats();toast('✅ Módulo guardado');
+  closeModal();renderAdmModulos();renderAdmStats();guardarHub('módulo '+nom);
 }
 
 function delMod(id){
@@ -588,7 +661,7 @@ function delMod(id){
   if(cnt&&!confirm(`Este módulo tiene ${cnt} artículo(s). ¿Eliminar de todas formas?`))return;
   DB.modulos=DB.modulos.filter(m=>m.id!==id);
   DB.articulos=DB.articulos.filter(a=>a.modId!==id);
-  saveDB();renderAdmModulos();renderAdmStats();toast('🗑️ Módulo eliminado');
+  renderAdmModulos();renderAdmStats();guardarHub('eliminar módulo');
 }
 
 // ========== ADMIN ARTÍCULOS ==========
@@ -677,7 +750,7 @@ function modalArt(id){
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
           </svg>
-          Adjuntar archivo
+          Adjuntar archivo (máx. 8 MB)
           <input type="file" multiple hidden onchange="addAtts(event)">
         </label>
       </div>
@@ -703,6 +776,7 @@ function insertLink(){
 function addAtts(e){
   const files=[...e.target.files];
   files.forEach(f=>{
+    if(f.size>MAX_ADJ)return toast('⚠️ '+f.name+' pesa más de 8 MB',5000);
     const reader=new FileReader();
     reader.onload=ev=>{
       _editAtts.push({id:uid(),nombre:f.name,size:f.size,type:f.type,data:ev.target.result});
@@ -744,13 +818,13 @@ function saveArt(id){
   };
   if(id){Object.assign(DB.articulos.find(x=>x.id===id),data);}
   else{DB.articulos.push({id:uid(),...data});}
-  if(saveDB()){closeModal();renderAdmArticulos();renderAdmStats();toast('✅ Artículo guardado');}
+  closeModal();renderAdmArticulos();renderAdmStats();guardarHub('artículo '+titulo);
 }
 
 function delArt(id){
   if(!confirm('¿Eliminar este artículo?'))return;
   DB.articulos=DB.articulos.filter(a=>a.id!==id);
-  saveDB();renderAdmArticulos();renderAdmStats();toast('🗑️ Artículo eliminado');
+  renderAdmArticulos();renderAdmStats();guardarHub('eliminar artículo');
 }
 
 // ========== MODAL ==========
@@ -770,9 +844,13 @@ $('#topQ').addEventListener('input',e=>{if(!e.target.value)goHome();});
 $('#heroQ').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch(e.target.value);});
 
 // ========== INIT ==========
-loadDB();
 showView('vHome');
-renderMods();
+$('#btnAdmin').hidden=!ES_ADMIN;
+$('#modsGrid').innerHTML='<div class="empty-mod"><p>Cargando…</p></div>';
+cargarHub().then(r=>{
+  if(r==='sin-acceso'){$('#modsGrid').innerHTML='<div class="empty-mod"><span style="font-size:2rem">🔒</span><p>Tu acceso al Hub se activa la próxima vez que un administrador entre. Probá más tarde.</p></div>';return;}
+  renderMods();
+}).catch(e=>{$('#modsGrid').innerHTML='<div class="empty-mod"><p>No se pudo cargar el contenido. Revisá tu conexión y recargá.</p></div>';});
 </script>
 </body>
 </html>
