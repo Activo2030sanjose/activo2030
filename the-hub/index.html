@@ -126,21 +126,68 @@ mark{background:var(--amarillo);color:#000;border-radius:3px;padding:0 2px}
 .search-empty{text-align:center;padding:48px 16px;color:var(--muted)}
 
 /* ARTÍCULO VIEWER */
-#vArticle{display:none;padding-block:24px}
-.art-wrap{max-width:720px;margin:0 auto}
-.art-back{background:none;border:none;color:var(--azul);font-weight:700;font-size:.875rem;
-  cursor:pointer;padding:0;margin-bottom:16px;display:inline-flex;align-items:center;gap:5px;font-family:var(--ff)}
-.art-bc{font-size:.78rem;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.art-bc a{color:var(--azul);text-decoration:none;font-weight:700}
-.art-title{font-size:1.5rem;font-weight:900;line-height:1.25;margin-bottom:10px}
-.art-meta-row{display:flex;align-items:center;gap:12px;font-size:.8125rem;color:var(--muted);flex-wrap:wrap;margin-bottom:24px}
-.art-tag{background:var(--azul-cl);color:var(--azul);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:900}
-.art-body{font-size:.9375rem;line-height:1.75}
-.art-body h2{font-size:1.1rem;font-weight:900;margin:24px 0 10px}
-.art-body p{margin-bottom:14px}
-.art-body ul,.art-body ol{padding-left:20px;margin-bottom:14px}
-.art-body li{margin-bottom:6px}
-.art-body strong{font-weight:700}
+#vArticle{display:none;padding-block:20px 48px}
+.art-prog{position:fixed;left:0;right:0;top:0;height:4px;z-index:150;pointer-events:none}
+.art-prog span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amarillo),var(--rojo));transition:width .1s}
+.art-hero{--mc:#001489;position:relative;overflow:hidden;border-radius:22px;padding:28px 28px 30px;color:#fff;
+  background:radial-gradient(circle at 85% 15%,rgba(254,221,0,.22),transparent 45%),linear-gradient(135deg,var(--mc),#000a47);margin-bottom:26px}
+.art-hero::after{content:'';position:absolute;right:-40px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:28px solid rgba(255,255,255,.06)}
+.art-back{background:rgba(255,255,255,.14);border:0;color:#fff;font-weight:800;font-size:.82rem;border-radius:999px;
+  cursor:pointer;padding:7px 14px;margin-bottom:18px;display:inline-flex;align-items:center;gap:6px;font-family:var(--ff)}
+.art-back:hover{background:rgba(255,255,255,.24)}
+.art-kicker{font-size:.72rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--amarillo);margin-bottom:8px}
+.art-title{font-size:clamp(1.6rem,4.5vw,2.4rem);font-weight:900;line-height:1.15;margin-bottom:10px;max-width:820px;position:relative;z-index:1}
+.art-lead{font-size:1.05rem;opacity:.85;max-width:680px;margin-bottom:16px;line-height:1.55;position:relative;z-index:1}
+.art-meta-row{display:flex;align-items:center;gap:8px;font-size:.78rem;flex-wrap:wrap;position:relative;z-index:1}
+.art-meta-row span{background:rgba(255,255,255,.13);border-radius:999px;padding:5px 11px;font-weight:700}
+.art-meta-row .art-tag{background:var(--amarillo);color:#000a47}
+.art-wrap{max-width:740px;margin:0 auto}
+.art-toc{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:26px}
+.art-toc b{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.art-toc a{display:flex;gap:10px;align-items:baseline;padding:6px 0;color:var(--fg);text-decoration:none;font-weight:700;font-size:.92rem;border-top:1px solid var(--line)}
+.art-toc a:first-of-type{border-top:0}
+.art-toc a i{font-style:normal;color:var(--rojo);font-weight:900;min-width:20px}
+.art-toc a:hover{color:var(--azul)}
+.art-body{font-size:1.0625rem;line-height:1.8}
+.art-body>p:first-child,.art-body>div:first-child>p:first-child{font-size:1.15rem;line-height:1.7}
+.art-body p{margin-bottom:18px}
+.art-body h2{font-size:1.5rem;margin:36px 0 14px;padding-left:14px;border-left:5px solid var(--amarillo);scroll-margin-top:80px}
+.art-body h3{font-size:1.18rem;margin:26px 0 10px}
+.art-body ul{list-style:none;padding-left:4px;margin-bottom:18px}
+.art-body ul>li{position:relative;padding-left:24px;margin-bottom:8px}
+.art-body ul>li::before{content:'';position:absolute;left:4px;top:.65em;width:9px;height:9px;border-radius:50%;background:var(--amarillo);box-shadow:0 0 0 3px rgba(254,221,0,.25)}
+.art-body ol{padding-left:24px;margin-bottom:18px}
+.art-body ol>li{margin-bottom:8px;padding-left:4px}
+.art-body ol>li::marker{color:var(--rojo);font-weight:900}
+.art-body strong,.art-body b{font-weight:900}
+.art-body img.hub-img{box-shadow:0 12px 30px -12px rgba(0,10,71,.45);border-radius:16px}
+.art-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:36px}
+.art-nav button{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;cursor:pointer;font-family:var(--ff);color:var(--fg);transition:.15s;min-width:0}
+.art-nav button:hover{border-color:var(--azul);transform:translateY(-2px)}
+.art-nav small{display:block;font-size:.7rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.art-nav span{font-weight:900;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.art-nav .nx{text-align:right;grid-column:2}
+/* Recuadros y pop-ups */
+.rich .hub-call{border-radius:14px;padding:14px 16px 2px 50px;margin:0 0 18px;position:relative;border:1.5px solid}
+.rich .hub-call::before{position:absolute;left:16px;top:13px;font-size:1.2rem}
+.rich .hub-call.info{background:var(--azul-cl);border-color:rgba(0,20,137,.25)}.rich .hub-call.info::before{content:'ℹ️'}
+.rich .hub-call.tip{background:var(--ok-bg);border-color:rgba(13,122,60,.3)}.rich .hub-call.tip::before{content:'💡'}
+.rich .hub-call.imp{background:var(--warn-bg);border-color:rgba(143,86,0,.35)}.rich .hub-call.imp::before{content:'⚠️'}
+.rich .hub-call p{margin-bottom:12px}
+.rich .hub-pop{margin:0 0 18px}
+.rich .hub-pop-btn{display:inline-flex;align-items:center;gap:8px;background:var(--rojo);color:#fff;font-weight:900;border-radius:999px;padding:10px 20px;font-size:.95rem;box-shadow:0 8px 20px -8px rgba(218,41,28,.7)}
+.rich .hub-pop-btn::after{content:'↗'}
+#vArticle .hub-pop-btn{cursor:pointer;transition:.15s}
+#vArticle .hub-pop-btn:hover{transform:translateY(-2px)}
+#vArticle .hub-pop-body{display:none}
+.editor-body .hub-pop{border:2px dashed var(--rojo);border-radius:12px;padding:10px}
+.editor-body .hub-pop::before{content:'💬 Pop-up: el botón rojo abre el recuadro de abajo';display:block;font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+.editor-body .hub-pop-body{margin-top:10px;padding:10px;background:var(--sf2);border-radius:8px}
+.hub-popov{position:fixed;inset:0;z-index:250;background:rgba(0,6,40,.6);display:flex;align-items:center;justify-content:center;padding:16px;animation:pf .2s}
+.hub-popbox{background:var(--surface);color:var(--fg);border-radius:20px;max-width:620px;width:100%;max-height:86vh;overflow-y:auto;padding:28px 24px 14px;position:relative;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);border-top:6px solid var(--amarillo);animation:pu .25s}
+.hub-popx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--sf2);color:var(--fg);font-size:1rem;cursor:pointer}
+@keyframes pf{from{opacity:0}}@keyframes pu{from{transform:translateY(20px);opacity:0}}
+@media(max-width:640px){.art-hero{padding:22px 18px 24px;border-radius:18px}.art-nav{grid-template-columns:1fr}.art-nav .nx{grid-column:1}.art-body{font-size:1rem}.art-body h2{font-size:1.3rem}}
 .art-attachments{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
 .art-attachments h4{font-size:.875rem;font-weight:900;margin-bottom:10px;color:var(--muted)}
 .att-list{display:flex;flex-direction:column;gap:6px}
@@ -364,6 +411,8 @@ select.inp{cursor:pointer}
 </div>
 
 <!-- STATUS BAR -->
+<div class="art-prog" id="artProg" hidden><span></span></div>
+<div class="hub-popov" id="hubPop" hidden onclick="if(event.target===this)cerrarPop()"><div class="hub-popbox" role="dialog" aria-modal="true"><button class="hub-popx" onclick="cerrarPop()" aria-label="Cerrar">✕</button><div class="rich" id="hubPopCont"></div></div></div>
 <div class="status-bar" id="statusBar"></div>
 
 <script>
@@ -473,6 +522,7 @@ function showView(id){
   const el=document.getElementById(id);if(el)el.style.display='block';
   $('#btnAdmin').classList.toggle('on',id==='vAdmin');
   currentView=id;
+  if(id!=='vArticle'&&$('#artProg'))$('#artProg').hidden=true;
 }
 
 function goHome(){currentMod=null;showView('vHome');renderMods();hideArts();}
@@ -530,23 +580,33 @@ function openArticle(id){
       <span class="att-name">${esc(f.nombre)}</span>
       <span class="att-size">${fmtBytes(f.size)}</span>
     </div>`).join('');
+  const texto=String(a.contenido||'').replace(/<[^>]+>/g,' '),min=Math.max(1,Math.round(texto.split(/\s+/).filter(Boolean).length/200));
+  const pubs=DB.articulos.filter(x=>x.modId===a.modId&&x.estado==='publicado'),ix=pubs.findIndex(x=>x.id===a.id),prev=pubs[ix-1],next=pubs[ix+1];
   $('#artWrap').innerHTML=`
-    <button class="art-back" onclick="goBack()">← Volver</button>
-    <div class="art-bc">
-      <a href="#" onclick="goHome();return false">Inicio</a> ›
-      ${m?`<a href="#" onclick="openMod('${m.id}');goHome();setTimeout(()=>openMod('${m.id}'),50);return false">${esc(m.nombre)}</a> ›`:''}
-    </div>
-    <h1 class="art-title">${esc(a.titulo)}</h1>
-    <div class="art-meta-row">
-      <span>📅 ${esc(a.fecha||'—')}</span>
-      <span>✍️ ${esc(a.autor||'—')}</span>
-      ${(a.tags||[]).map(t=>`<span class="art-tag">${esc(t)}</span>`).join('')}
-    </div>
-    <div class="art-body rich">${a.contenido||'<p>Sin contenido.</p>'}</div>
-    ${imgs?`<div class="att-gal">${imgs}</div>`:''}
-    <div id="pdfView"></div>
-    ${atts?`<div class="art-attachments"><h4>📎 Archivos adjuntos</h4><div class="att-list">${atts}</div></div>`:''}`;
-  {const ab=$('#artWrap .art-body');cargarImgs(ab,a);armarCarruseles(ab);}
+    <header class="art-hero" style="--mc:${m?m.color:'#001489'}">
+      <button class="art-back" onclick="goBack()">← ${m?esc(m.nombre):'Volver'}</button>
+      <div class="art-kicker">${m?m.ico+' '+esc(m.nombre):'The Hub'}</div>
+      <h1 class="art-title">${esc(a.titulo)}</h1>
+      ${a.desc?`<p class="art-lead">${esc(a.desc)}</p>`:''}
+      <div class="art-meta-row">
+        <span>⏱ ${min} min de lectura</span>
+        ${a.fecha?`<span>📅 ${esc(a.fecha)}</span>`:''}
+        ${a.autor?`<span>✍️ ${esc(a.autor)}</span>`:''}
+        ${(a.tags||[]).map(t=>`<span class="art-tag">${esc(t)}</span>`).join('')}
+      </div>
+    </header>
+    <div class="art-wrap">
+      <nav class="art-toc" id="artToc" hidden></nav>
+      <div class="art-body rich">${a.contenido||'<p>Sin contenido.</p>'}</div>
+      ${imgs?`<div class="att-gal">${imgs}</div>`:''}
+      <div id="pdfView"></div>
+      ${atts?`<div class="art-attachments"><h4>📎 Archivos adjuntos</h4><div class="att-list">${atts}</div></div>`:''}
+      ${prev||next?`<div class="art-nav">${prev?`<button onclick="openArticle('${prev.id}')"><small>← Anterior</small><span>${esc(prev.titulo)}</span></button>`:''}${next?`<button class="nx" onclick="openArticle('${next.id}')"><small>Siguiente →</small><span>${esc(next.titulo)}</span></button>`:''}</div>`:''}
+    </div>`;
+  window.scrollTo(0,0);
+  {const ab=$('#artWrap .art-body');cargarImgs(ab,a);armarCarruseles(ab);armarPops(ab);
+   const hs=[...ab.querySelectorAll('h2')];hs.forEach((h,i)=>h.id='sec-'+i);
+   if(hs.length>=2){const t=$('#artToc');t.innerHTML='<b>En este artículo</b>'+hs.map((h,i)=>`<a href="#sec-${i}" onclick="event.preventDefault();document.getElementById('sec-${i}').scrollIntoView({behavior:'smooth'})"><i>${i+1}</i>${esc(h.textContent)}</a>`).join('');t.hidden=false;}}
   $$('.att-img').forEach(async im=>{const f=(a.adjuntos||[]).find(x=>x.id===im.dataset.att);try{im.src=await leerAdj(f);}catch(e){im.alt='No disponible';}});
 }
 
@@ -775,6 +835,10 @@ function modalArt(id){
           <label class="tb-btn" title="Imagen dentro del texto" style="cursor:pointer">🖼️ Imagen<input type="file" accept="image/*" hidden onchange="insImgs(this,false)"></label>
           <label class="tb-btn" title="Carrusel de imágenes" style="cursor:pointer">🎞️ Carrusel<input type="file" accept="image/*" multiple hidden onchange="insImgs(this,true)"></label>
           <button class="tb-btn" onclick="insAcc()" title="Desplegable">▾ Desplegable</button>
+          <button class="tb-btn" onclick="insPop()" title="Botón que abre un pop-up">💬 Pop-up</button>
+          <select class="tb-sel" title="Recuadro destacado" onchange="insCall(this.value);this.selectedIndex=0">
+            <option value="">Recuadro…</option><option value="info">ℹ️ Información</option><option value="tip">💡 Consejo</option><option value="imp">⚠️ Importante</option>
+          </select>
           <button class="tb-btn" onclick="fmt('removeFormat')" title="Quitar formato">⨯ Formato</button>
         </div>
         <div class="editor-body rich" id="editorBody" contenteditable="true">${a?.contenido||''}</div>
@@ -824,6 +888,8 @@ async function insImgs(inp,carrusel){
   if(!tags.length)return;
   insHTML(carrusel?`<div class="hub-car" contenteditable="false">${tags.join('')}</div><p><br></p>`:tags.join('')+'<p><br></p>');
 }
+function insPop(){insHTML('<div class="hub-pop"><p><span class="hub-pop-btn">Ver más</span></p><div class="hub-pop-body"><h3>Título del pop-up</h3><p>Escribí aquí lo que se ve al abrir el pop-up.</p></div></div><p><br></p>');}
+function insCall(t){if(!t)return;insHTML('<div class="hub-call '+t+'"><p>Escribí aquí el texto destacado.</p></div><p><br></p>');}
 function insAcc(){insHTML('<details class="hub-acc" open><summary>Título del desplegable</summary><div><p>Contenido del desplegable…</p></div></details><p><br></p>');}
 // Carga las imágenes guardadas (cifradas) dentro de un bloque de contenido
 function cargarImgs(cont,a){
@@ -916,6 +982,20 @@ function delArt(id){
   DB.articulos=DB.articulos.filter(a=>a.id!==id);
   renderAdmArticulos();renderAdmStats();guardarHub('eliminar artículo');
 }
+
+// ========== POP-UPS Y LECTURA ==========
+function armarPops(cont){
+  cont.querySelectorAll('.hub-pop').forEach(p=>{
+    const b=p.querySelector('.hub-pop-btn');if(!b)return;
+    b.setAttribute('role','button');b.tabIndex=0;
+    const abrir=()=>{const c=$('#hubPopCont');c.innerHTML='';const body=p.querySelector('.hub-pop-body');if(body)c.append(...[...body.cloneNode(true).childNodes]);armarCarruseles(c);$('#hubPop').hidden=false;document.body.style.overflow='hidden';};
+    b.onclick=abrir;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrir();}};
+  });
+}
+function cerrarPop(){$('#hubPop').hidden=true;document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hubPop').hidden)cerrarPop();});
+addEventListener('scroll',()=>{const pr=$('#artProg');if(currentView!=='vArticle'){pr.hidden=true;return;}
+  const h=document.documentElement,max=h.scrollHeight-h.clientHeight;pr.hidden=false;pr.firstElementChild.style.width=(max>0?Math.min(100,h.scrollTop/max*100):0)+'%';},{passive:true});
 
 // ========== MODAL ==========
 function openModal(){$('#modal').hidden=false;$('#modal').classList.add('open');}
