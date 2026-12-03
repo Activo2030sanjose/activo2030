@@ -737,8 +737,8 @@ function modalArt(id){
       </div>
       <div class="field"><label>Estado</label>
         <select class="inp" id="fa-estado">
-          <option value="borrador" ${a?.estado==='borrador'||!a?'selected':''}>Borrador</option>
-          <option value="publicado" ${a?.estado==='publicado'?'selected':''}>Publicado</option>
+          <option value="publicado" ${a?.estado!=='borrador'?'selected':''}>✅ Publicado (lo ven todos)</option>
+          <option value="borrador" ${a?.estado==='borrador'?'selected':''}>📝 Borrador (solo admins)</option>
         </select>
       </div>
     </div>
