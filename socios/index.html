@@ -511,6 +511,20 @@ body:has(#v-prc:not([hidden]),#v-timeoff:not([hidden]),#v-payroll:not([hidden]))
 .h-tab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.h-tab th{background:#001489;color:#fff;padding:6px 8px;font-size:.72rem;text-align:left}.h-tab th:nth-child(n+3),.h-tab td:nth-child(n+3){text-align:right}
 .h-tab td{padding:6px 8px;border-bottom:1px solid #e4e7f1}.h-tab .tot td{font-weight:900}.h-tab .neto td{font-weight:900;background:#fedd00}
 .h-banco{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:.75rem;color:#5f6584;flex-wrap:wrap}
+.hoja.bp{padding:0;overflow:hidden}.bp-top{display:flex;align-items:center;gap:14px;background:linear-gradient(100deg,#000a47 55%,#001489 55%);color:#fff;padding:16px 18px;flex-wrap:wrap}
+.bp-logo{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}.bp-logo img{width:46px;height:46px}
+.bp-emp{flex:1;min-width:160px}.bp-emp b{display:block;font-size:.95rem;line-height:1.25}.bp-emp small{color:#cdd4f5;font-size:.72rem}
+.bp-tit{text-align:right;margin-left:auto}.bp-tit b{display:block;color:#fedd00;font-size:1.05rem;letter-spacing:.04em}.bp-tit span{display:block;font-size:.8rem}.bp-tit small{color:#cdd4f5;font-size:.7rem}
+.bp-raya{height:5px;background:linear-gradient(90deg,#fedd00 0 34%,#da291c 34% 67%,#001489 67%)}
+.bp-datos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;background:#f4f6fc;margin:14px 16px;padding:12px 14px;border-radius:10px}.bp-datos div{min-width:0;font-weight:700;font-size:.82rem;overflow-wrap:anywhere}.bp-datos .w2{grid-column:span 2}
+.bp-datos i,.bp-pie i{display:block;font-style:normal;font-size:.62rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#5f6584}
+.bp-tab{width:calc(100% - 32px);margin:0 16px;border-collapse:collapse;font-size:.8rem}.bp-tab th{background:#001489;color:#fff;text-align:right;padding:7px 9px;font-size:.72rem}.bp-tab th:first-child{text-align:left}.bp-tab th:nth-child(2){text-align:center}
+.bp-tab td{padding:6px 9px;text-align:right;border-bottom:1px solid #eceef6}.bp-tab td:first-child{text-align:left}.bp-tab td.c{text-align:center;color:#5f6584;font-size:.74rem}.bp-tab td.x{color:#b3241a}.bp-tab tr:nth-child(even) td{background:#f8f9fd}.bp-tab tr.tot td{background:#eaedf8;font-weight:900}
+.bp-pie{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 16px 6px;flex-wrap:wrap;font-size:.82rem}.bp-pie small{display:block;color:#5f6584}
+.bp-neto{background:#fedd00;color:#000a47;border-radius:10px;padding:10px 16px;text-align:right;margin-left:auto}.bp-neto b{font-size:1.3rem;font-weight:900}
+.hoja.bp .h-hx,.hoja.bp .h-firmas{margin-left:16px;margin-right:16px}.hoja.bp .h-firmas{margin-bottom:16px}
+.bp-tab td,.bp-tab th{border-radius:0!important}.bp-cm{display:none}
+@media(max-width:560px){.bp-tab{font-size:.74rem;width:calc(100% - 20px);margin:0 10px}.bp-tab th:nth-child(2),.bp-tab td.c{display:none}.bp-cm{display:block;color:#5f6584;font-size:.68rem}.bp-tab td,.bp-tab th{padding:6px 6px}.bp-datos{margin:12px 10px}.bp-pie{margin:12px 10px 6px}.bp-datos{grid-template-columns:1fr 1fr}.bp-tit{text-align:left;margin-left:0}.bp-neto{margin-left:0;width:100%}}
 .carta p{margin:0 0 12px;text-align:justify}.c-top{text-align:right}.c-top img{width:60px}.c-raya{height:5px;margin:8px 0 18px;background:linear-gradient(90deg,#fedd00 0 20%,#da291c 20% 50%,#001489 50%)}
 .c-firma{text-align:center;margin-top:40px;border-top:1px solid #1c2140;padding-top:8px;width:min(260px,80%);margin-left:auto;margin-right:auto}.c-firma b,.c-firma span,.c-firma small{display:block}.c-firma small{color:#5f6584;font-size:.68rem;margin-top:4px}
 .c-tab{width:100%;border-collapse:collapse;font-size:.8rem;margin:4px 0 14px}.c-tab th,.c-tab td{border:1px solid #1c2140;padding:3px 8px}.c-tab td{text-align:right}.c-tab td:first-child,.c-tab th{text-align:center}.carta .c-firma{border-top:0;width:auto}
@@ -1144,7 +1158,7 @@ html.paused #intro,html.paused #intro *,html.paused #intro *:after,html.paused #
 <script src="../lib/estado-cuenta.js?v=1794786959"></script>
 <script src="../lib/almacen.js?v=c12"></script>
 <script src="../lib/operaciones.js?v=1794786959"></script>
-<script src="../lib/rh.js?v=c20"></script>
+<script src="../lib/rh.js?v=c21"></script>
 <script src="../lib/webpush.js?v=1794786959"></script>
 <script src="../lib/portal.js?v=c20"></script>
 
