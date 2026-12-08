@@ -199,6 +199,12 @@ tr.drag{opacity:.4}tr.over td{box-shadow:inset 0 2px 0 var(--rojo)}
 #lock .hr{font-size:clamp(3rem,10vw,5.5rem);font-weight:900;letter-spacing:-.03em;line-height:1}#lock p{opacity:.8;margin:6px 0 22px}
 #lock form{display:flex;gap:8px;max-width:360px;margin:0 auto}#lock .input{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
 /* Celular */
+.n-fil{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 16px}.n-fil .input{flex:1 1 220px;min-width:0}
+.n-cols{display:flex;flex-wrap:wrap;gap:6px}.n-sw{min-width:30px;height:30px;border-radius:50%;border:2px solid var(--line,#ccd);cursor:pointer;font-size:.75rem;font-weight:800;padding:0 8px;background:var(--card,#fff);color:inherit}.n-sw.on{outline:3px solid var(--azul);outline-offset:2px}
+.n-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding-bottom:20px}
+.n-card{position:relative;text-align:left;border:0;border-top:6px solid;border-radius:6px 6px 14px 6px;padding:14px 14px 10px;color:#2a2a33;box-shadow:0 8px 18px -10px rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:150px;font:inherit;transition:transform .15s}
+.n-card:hover{transform:translateY(-2px) rotate(-.4deg)}.n-card b{font-size:1.02rem;padding-right:20px;overflow-wrap:anywhere}.n-card p{margin:0;flex:1;font-size:.9rem;line-height:1.4;overflow-wrap:anywhere;max-height:12em;overflow:hidden}.n-card small{color:#5b5f6e;font-size:.72rem}.n-pin{position:absolute;top:8px;right:10px}
+@media(max-width:520px){.n-grid{grid-template-columns:1fr 1fr;gap:10px}.n-card{min-height:120px;padding:12px 10px 8px}}
 .bnav{display:none}
 @media(max-width:760px){
  .top .sync,.rolp{display:none}
@@ -315,6 +321,6 @@ td.fch{min-width:200px}.fch-w{display:flex;align-items:center;gap:4px}td.fch .ci
 <div id="toast" hidden role="status" aria-live="polite"></div>
 <script src="../lib/almacen.js?v=f1"></script>
 <script src="../lib/exceljs.min.js?v=p1"></script>
-<script src="../lib/finanzas.js?v=f14"></script>
+<script src="../lib/finanzas.js?v=f15"></script>
 </body>
 </html>
