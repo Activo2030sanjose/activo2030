@@ -849,7 +849,7 @@ html.paused #intro,html.paused #intro *,html.paused #intro *:after,html.paused #
 </style>
 
 <script src="../lib/tema.js?v=2"></script>
-</head>
+<script id="auto-ver">/* Actualización automática: si hay versión nueva del sitio, limpia la caché y recarga una vez */(function(){try{fetch("../version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v)return;var k="sitio-ver",a=localStorage.getItem(k);if(a===v)return;localStorage.setItem(k,v);if(sessionStorage.getItem("rv-"+v))return;sessionStorage.setItem("rv-"+v,"1");var go=function(){location.replace(location.pathname+"?v="+v+location.hash)};if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}).catch(function(){})}catch(e){}})();</script></head>
 <body>
 <div id="intro" role="status" aria-label="Cargando">
  <svg class="hg" viewBox="-400 -500 920 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
