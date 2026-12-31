@@ -545,6 +545,27 @@ select.inp{cursor:pointer}
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Seguridad (XSS): todo HTML de artículos pasa por aquí antes de mostrarse, editarse o guardarse.
+   Quita etiquetas que ejecutan código, atributos on*, y enlaces javascript:/data: (salvo imágenes data:image). */
+const HTML_FUERA=new Set(['SCRIPT','IFRAME','FRAME','FRAMESET','OBJECT','EMBED','APPLET','LINK','META','BASE','FORM','INPUT','TEXTAREA','SELECT','OPTION','NOSCRIPT','TEMPLATE','PORTAL','FOREIGNOBJECT','ANIMATE','SET','ANIMATEMOTION','ANIMATETRANSFORM','HANDLER','LISTENER','MATH']);
+const URL_ATTR=new Set(['href','src','xlink:href','action','formaction','background','poster','lowsrc','dynsrc','srcset','data','codebase','cite','longdesc','usemap','ping']);
+function limpiarHTML(html){
+  const t=document.createElement('template');t.innerHTML=String(html??'');
+  const malUrl=(v,tag,att)=>{const x=String(v).replace(/[\u0000-\u0020\u007f-\u009f]/g,'').toLowerCase();
+    if(/^(javascript|vbscript|livescript|mocha):/.test(x))return true;
+    if(x.startsWith('data:'))return !(tag==='IMG'&&(att==='src')&&/^data:image\/(png|jpe?g|gif|webp|avif|bmp);/.test(x));
+    return false;};
+  const w=document.createTreeWalker(t.content,NodeFilter.SHOW_ELEMENT),fuera=[];
+  while(w.nextNode()){const el=w.currentNode,tag=el.tagName.toUpperCase();
+    if(HTML_FUERA.has(tag)||(tag==='USE'&&/^(?!#)/.test(el.getAttribute('href')||el.getAttribute('xlink:href')||'#'))){fuera.push(el);continue;}
+    if(tag==='STYLE'){el.textContent=el.textContent.replace(/@import[^;]*;?/gi,'').replace(/expression\s*\(|url\s*\(\s*['"]?\s*javascript:/gi,'x(');continue;}
+    for(const a of [...el.attributes]){const n=a.name.toLowerCase();
+      if(n.startsWith('on')||n==='srcdoc'||n==='formaction'||n==='is'){el.removeAttribute(a.name);continue;}
+      if(URL_ATTR.has(n)&&malUrl(a.value,tag,n)){el.removeAttribute(a.name);continue;}
+      if(n==='style'&&/expression\s*\(|javascript:|behavior\s*:|-moz-binding/i.test(a.value))el.removeAttribute(a.name);}
+    if(tag==='A'&&el.getAttribute('target')==='_blank')el.setAttribute('rel','noopener noreferrer');}
+  fuera.forEach(el=>el.remove());
+  return t.innerHTML;}
 const hl = (txt,q) => q ? String(txt).replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'), '<mark>$1</mark>') : txt;
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmtBytes = b => b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
@@ -727,9 +748,9 @@ function openArticle(id){
     </header>
     <div class="art-wrap">
       <nav class="art-toc" id="artToc" hidden></nav>
-      <div class="art-body rich" data-m="v">${a.contenido||a.texto||'<p>Sin contenido.</p>'}</div>
+      <div class="art-body rich" data-m="v">${limpiarHTML(a.contenido||a.texto)||'<p>Sin contenido.</p>'}</div>
       ${a.texto&&a.contenido?`<div class="art-mas"><div class="art-mas-t"><b>📖 ¿Querés leer más sobre este tema?</b><span>Leé la historia completa en texto.</span></div><button type="button" id="btnMas" aria-expanded="false" onclick="leerMas()">Leer historia completa</button></div>
-      <div class="art-body rich art-texto" data-m="t" hidden>${a.texto}</div>`:''}
+      <div class="art-body rich art-texto" data-m="t" hidden>${limpiarHTML(a.texto)}</div>`:''}
       ${imgs?`<div class="att-gal${(a.adjuntos||[]).filter(esImg).length===1?' uno':''}">${imgs}</div>`:''}
       ${resumenHTML(a)}
       <div id="artQuiz"></div>
@@ -774,7 +795,7 @@ async function downloadAtt(artId,attId){
   toast('Abriendo…');
   try{
     const data=await leerAdj(f);
-    if(/\.pdf$/i.test(f.nombre)&&matchMedia('(min-width:700px)').matches){
+    if(/\.pdf$/i.test(f.nombre)&&/^data:application\/pdf[;,]/i.test(data)&&matchMedia('(min-width:700px)').matches){
       $('#pdfView').innerHTML=`<iframe src="${data}" style="width:100%;height:75vh;border:1.5px solid var(--line);border-radius:12px;margin:16px 0"></iframe>`;
       $('#pdfView').scrollIntoView({behavior:'smooth'});
     }
@@ -1013,7 +1034,7 @@ function modalArt(id){
           <textarea id="htmlCode" placeholder="Pegá aquí el código HTML…"></textarea>
           <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button class="btn btn-soft btn-xs" type="button" onclick="$('#htmlPanel').hidden=true">Cancelar</button><button class="btn btn-azul btn-xs" type="button" onclick="insCodigo()">Insertar en el cursor</button></div>
         </div>
-        <div class="editor-body rich" id="editorBody" contenteditable="true">${a?.contenido||''}</div>
+        <div class="editor-body rich" id="editorBody" contenteditable="true">${limpiarHTML(a?.contenido||'')}</div>
       </div>
     </div>
     <div class="field"><label>⭐ Resumen o datos importantes (uno por línea, sale al final del artículo)</label>
@@ -1070,7 +1091,7 @@ async function insImgs(inp,carrusel){
 function insPop(){insHTML('<div class="hub-pop"><p><span class="hub-pop-btn">Ver más</span></p><div class="hub-pop-body"><h3>Título del pop-up</h3><p>Escribí aquí lo que se ve al abrir el pop-up.</p></div></div><p><br></p>');}
 function insCall(t){if(!t)return;insHTML('<div class="hub-call '+t+'"><p>Escribí aquí el texto destacado.</p></div><p><br></p>');}
 function insCodigo(){
-  const t=document.createElement('template');t.innerHTML=$('#htmlCode').value;
+  const t=document.createElement('template');t.innerHTML=limpiarHTML($('#htmlCode').value);
   t.content.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach(e=>e.remove());
   t.content.querySelectorAll('*').forEach(e=>[...e.attributes].forEach(at=>{if(/^on/i.test(at.name)||/^\s*javascript:/i.test(at.value))e.removeAttribute(at.name);}));
   const div=document.createElement('div');div.appendChild(t.content);if(!div.innerHTML.trim())return toast('Pegá el código primero');
@@ -1148,7 +1169,7 @@ let _bufs={principal:'',texto:''},_tabEd='principal',_editArt=null;
 function usarTexto(on){$('#edTabs').hidden=!on;$('#edHint').hidden=!on;if(on)edTab('texto');else edTab('principal');}
 function edTab(k){
   if(k===_tabEd)return;_bufs[_tabEd]=$('#editorBody').innerHTML;_tabEd=k;_rng=null;
-  const ed=$('#editorBody');ed.innerHTML=_bufs[k];if(_editArt)cargarImgs(ed,_editArt);
+  const ed=$('#editorBody');ed.innerHTML=limpiarHTML(_bufs[k]);if(_editArt)cargarImgs(ed,_editArt);
   $$('.ed-tab').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   $('#edHint').textContent=k==='texto'?'El texto que se despliega al tocar «Leer historia completa».':'Lo que el lector ve primero: línea de tiempo, imágenes, recuadros…';
 }
@@ -1157,7 +1178,7 @@ function extraerImgs(id){
   _bufs[_tabEd]=$('#editorBody').innerHTML;const imgs=[],out={};
   const conTexto=$('#fa-contexto')?.checked;
   for(const k of (conTexto?['principal','texto']:['principal'])){
-  const box=document.createElement('div');box.innerHTML=_bufs[k]||'';
+  const box=document.createElement('div');box.innerHTML=limpiarHTML(_bufs[k]||'');
   box.querySelectorAll('img[data-hubimg]').forEach(im=>{
     const iid=im.dataset.hubimg,old=prev.find(x=>x.id===iid);
     if(imgs.some(x=>x.id===iid)){}else if(old)imgs.push(old);else if(_editImgs[iid])imgs.push({id:iid,nombre:'imagen',type:'image',size:0,data:_editImgs[iid]});
